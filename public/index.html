@@ -32,12 +32,12 @@
         <strong id="kpi-shelters">0/0</strong>
       </div>
       <div class="kpi-pill">
-        <span>Beds</span>
-        <strong id="kpi-occupancy">0/0</strong>
-      </div>
-      <div class="kpi-pill">
-        <span>Evacuees</span>
+        <span>Checked In</span>
         <strong id="kpi-residents">0</strong>
+      </div>
+      <div class="kpi-pill ok">
+        <span>Available</span>
+        <strong id="kpi-available-spaces">0</strong>
       </div>
       <div class="kpi-pill warn">
         <span>Low Stock</span>
@@ -53,6 +53,10 @@
           <div>
             <span class="banner-eyebrow" id="coordinator-greeting">Operations Home</span>
             <h2 class="banner-title" id="beds-available-summary">Loading availability...</h2>
+            <div class="availability-summary" id="availability-summary">
+              <span><strong>Checked-In People:</strong> <span id="summary-checked-in">0</span></span>
+              <span><strong>Available Spaces:</strong> <span id="summary-available-spaces">0</span></span>
+            </div>
           </div>
         </div>
 

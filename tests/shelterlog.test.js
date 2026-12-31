@@ -340,3 +340,15 @@ test('ShelterLog filters history by date, shelterId, and status', async (t) => {
   assert.ok(byShelterAndStatus.length >= 2);
   assert.ok(byShelterAndStatus.every((r) => r.shelterId === 'sh-northside' && r.status === 'active'));
 });
+
+test('ShelterLog availability endpoint reports checked-in people and available spaces', async (t) => {
+  const ctx = await setupServer();
+  t.after(() => ctx.close());
+
+  const avail = await (await fetch(`${ctx.baseUrl}/api/availability`)).json();
+  assert.equal(avail.checkedInPeople, 3);
+  assert.equal(avail.totalCapacity, 450);
+  assert.equal(avail.availableSpaces, 447);
+  assert.equal(avail.shelters.length, 3);
+  assert.equal(avail.shelters[0].checkedInPeople + avail.shelters[0].availableSpaces, avail.shelters[0].capacity);
+});

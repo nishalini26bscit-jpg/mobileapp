@@ -104,14 +104,18 @@ function renderAll(data) {
   state.residents = data.residents;
   state.supplies = data.supplies;
 
+  const checkedInPeople = data.metrics.checkedInPeople ?? data.metrics.totalOccupied;
+  const freeBeds = data.metrics.availableSpaces ?? Math.max(0, data.metrics.totalCapacity - data.metrics.totalOccupied);
+
   document.getElementById('kpi-shelters').textContent = `${data.metrics.openShelters}/${data.metrics.totalShelters}`;
-  document.getElementById('kpi-occupancy').textContent = `${data.metrics.totalOccupied}/${data.metrics.totalCapacity}`;
-  document.getElementById('kpi-residents').textContent = String(data.metrics.activeResidents);
+  document.getElementById('kpi-residents').textContent = String(checkedInPeople);
+  document.getElementById('kpi-available-spaces').textContent = String(freeBeds);
   document.getElementById('kpi-low-stock').textContent = String(data.metrics.lowStockSupplies);
 
-  const freeBeds = Math.max(0, data.metrics.totalCapacity - data.metrics.totalOccupied);
+  document.getElementById('summary-checked-in').textContent = String(checkedInPeople);
+  document.getElementById('summary-available-spaces').textContent = `${freeBeds} / ${data.metrics.totalCapacity}`;
   document.getElementById('beds-available-summary').textContent =
-    `${freeBeds} beds available across ${data.metrics.openShelters} open shelters`;
+    `${freeBeds} available spaces across ${data.metrics.openShelters} open shelters`;
 
   renderSheltersList();
 
