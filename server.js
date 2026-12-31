@@ -155,6 +155,10 @@ function createServer(dataFile = store.DEFAULT_DATA_FILE) {
       if (pathname === '/api/safety/checklist' && req.method === 'GET') {
         return sendJson(res, 200, store.getSafetyChecklist(dataFile));
       }
+      if (pathname === '/api/emergency-items' && req.method === 'GET') {
+        const category = reqUrl.searchParams.get('category') || '';
+        return sendJson(res, 200, store.getEmergencyKitItems(category, dataFile));
+      }
       const checklistMatch = pathname.match(/^\/api\/safety\/checklist\/([^/]+)$/);
       if (checklistMatch && req.method === 'PATCH') {
         return sendJson(

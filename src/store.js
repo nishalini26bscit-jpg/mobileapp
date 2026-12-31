@@ -796,6 +796,44 @@ function toggleSafetyChecklistItem(id, payload = {}, dataFile = DEFAULT_DATA_FIL
   return formatChecklist(data.safetyChecklist);
 }
 
+function getEmergencyKitItems(categoryFilter = '', dataFile = DEFAULT_DATA_FILE) {
+  const data = readData(dataFile);
+  const items = [
+    {
+      id: 'kit-food',
+      category: 'food',
+      title: 'Food & Non-Perishable Rations',
+      recommended: '3-day supply of ready-to-eat meals, canned goods, infant formula',
+      shelterStock: data.supplies.filter((s) => s.category === 'food')
+    },
+    {
+      id: 'kit-water',
+      category: 'water',
+      title: 'Clean Drinking Water',
+      recommended: '4 liters (1 gallon) per person per day for at least 3 days',
+      shelterStock: data.supplies.filter((s) => s.category === 'water')
+    },
+    {
+      id: 'kit-medicines',
+      category: 'medicines',
+      title: 'Medicines & First Aid',
+      recommended: '7-day prescription meds, inhalers, insulin, bandages, antiseptics',
+      shelterStock: data.supplies.filter((s) => s.category === 'medical')
+    },
+    {
+      id: 'kit-documents',
+      category: 'documents',
+      title: 'Essential Documents',
+      recommended: 'Photo ID, medical cards, insurance papers, emergency contacts in waterproof pouch',
+      shelterStock: []
+    }
+  ];
+
+  const key = String(categoryFilter || '').trim().toLowerCase();
+  const filtered = key && key !== 'all' ? items.filter((i) => i.category === key) : items;
+  return { categories: ['food', 'water', 'medicines', 'documents'], items: filtered };
+}
+
 module.exports = {
   DEFAULT_DATA_FILE,
   getDashboardSummary,
@@ -815,5 +853,6 @@ module.exports = {
   getStatusSummary,
   getSafetyGuidelines,
   getSafetyChecklist,
-  toggleSafetyChecklistItem
+  toggleSafetyChecklistItem,
+  getEmergencyKitItems
 };
