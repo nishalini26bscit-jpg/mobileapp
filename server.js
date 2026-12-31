@@ -139,7 +139,8 @@ function createServer(dataFile = store.DEFAULT_DATA_FILE) {
         return sendJson(res, 200, store.getDashboardSummary(dataFile));
       }
       if (pathname === '/api/shelters' && req.method === 'GET') {
-        return sendJson(res, 200, store.getDashboardSummary(dataFile).shelters);
+        const q = reqUrl.searchParams.get('q') || '';
+        return sendJson(res, 200, store.searchShelters(q, dataFile));
       }
       if (pathname === '/api/shelters' && req.method === 'POST') {
         return sendJson(res, 201, store.createShelter(await readBody(req), dataFile));
@@ -157,7 +158,8 @@ function createServer(dataFile = store.DEFAULT_DATA_FILE) {
       if (pathname === '/api/history' && req.method === 'GET') {
         const filters = {
           status: reqUrl.searchParams.get('status') || 'all',
-          shelterId: reqUrl.searchParams.get('shelterId') || ''
+          shelterId: reqUrl.searchParams.get('shelterId') || '',
+          q: reqUrl.searchParams.get('q') || ''
         };
         return sendJson(res, 200, store.getCheckInHistory(filters, dataFile));
       }

@@ -562,6 +562,7 @@ function getCheckInHistory(filters = {}, dataFile = DEFAULT_DATA_FILE) {
   const data = readData(dataFile);
   const shelterMap = Object.fromEntries(data.shelters.map((s) => [s.id, s.name]));
   const statusFilter = filters.status || 'all';
+  const q = String(filters.q || '').trim().toLowerCase();
 
   return data.residents
     .map((r) => ({
@@ -572,9 +573,27 @@ function getCheckInHistory(filters = {}, dataFile = DEFAULT_DATA_FILE) {
     .filter((r) => {
       if (statusFilter !== 'all' && r.status !== statusFilter) return false;
       if (filters.shelterId && r.shelterId !== filters.shelterId) return false;
+      if (q) {
+        const hay = [r.fullName, r.id, r.location, r.shelterName, r.shelterId]
+          .map((v) => String(v || '').toLowerCase())
+          .join(' ');
+        if (!hay.includes(q)) return false;
+      }
       return true;
     })
     .sort((a, b) => String(b.checkedInAt || '').localeCompare(String(a.checkedInAt || '')));
+}
+
+function searchShelters(query = '', dataFile = DEFAULT_DATA_FILE) {
+  const shelters = getDashboardSummary(dataFile).shelters;
+  const q = String(query || '').trim().toLowerCase();
+  if (!q) return shelters;
+  return shelters.filter(
+    (s) =>
+      s.name.toLowerCase().includes(q) ||
+      s.id.toLowerCase().includes(q) ||
+      s.location.toLowerCase().includes(q)
+  );
 }
 
 function deleteResident(id, dataFile = DEFAULT_DATA_FILE) {
@@ -604,5 +623,6 @@ module.exports = {
   getShelterDetails,
   getCheckInHistory,
   updateResident,
-  deleteResident
+  deleteResident,
+  searchShelters
 };
