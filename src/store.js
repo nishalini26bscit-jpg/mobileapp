@@ -673,6 +673,46 @@ function getStatusSummary(dataFile = DEFAULT_DATA_FILE) {
   };
 }
 
+function getSafetyGuidelines() {
+  return {
+    title: 'Emergency Safety Guidelines',
+    emergencyContacts: [
+      { label: 'Emergency Services', number: '911' },
+      { label: 'Disaster Helpline', number: '555-0100' },
+      { label: 'Medical Dispatch', number: '555-0115' }
+    ],
+    sections: [
+      {
+        id: 'sg-arrival',
+        category: 'Before & Upon Arrival',
+        tips: [
+          'Check shelter availability in ShelterLog before traveling.',
+          'Bring essential IDs, medications, water, and warm clothing.',
+          'Register every family member and pet at the shelter check-in desk.'
+        ]
+      },
+      {
+        id: 'sg-health',
+        category: 'Health & Medical Safety',
+        tips: [
+          'Report allergies, mobility needs, or chronic conditions during check-in.',
+          'Keep walkways and emergency exits clear of luggage and cots.',
+          'Wash or sanitize hands regularly and report any illness to the medical station.'
+        ]
+      },
+      {
+        id: 'sg-fire-power',
+        category: 'Fire, Power & Departure',
+        tips: [
+          'Never use open flames, candles, or camp stoves inside shelter buildings.',
+          'Keep backup generators outdoors and away from windows or vents.',
+          'Complete the Shelter Check-Out form when leaving so beds are freed for others.'
+        ]
+      }
+    ]
+  };
+}
+
 module.exports = {
   DEFAULT_DATA_FILE,
   getDashboardSummary,
@@ -689,5 +729,6 @@ module.exports = {
   deleteResident,
   searchShelters,
   getAvailabilitySummary,
-  getStatusSummary
+  getStatusSummary,
+  getSafetyGuidelines
 };
