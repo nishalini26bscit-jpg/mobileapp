@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>Records Status — ShelterLog</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="phone-frame">
+    <header class="app-bar">
+      <div class="brand">
+        <a href="/app" title="Back to Dashboard">
+          <img src="/logo.svg" alt="ShelterLog" class="brand-logo-img" />
+        </a>
+        <div>
+          <h1>Records Status</h1>
+          <p class="subtitle">All ShelterLog Records Overview</p>
+        </div>
+      </div>
+      <div class="app-bar-actions">
+        <a href="/app" class="btn-ghost" style="text-decoration:none;">Dashboard</a>
+      </div>
+    </header>
+
+    <section class="kpi-strip" aria-label="Record Counts">
+      <div class="kpi-pill">
+        <span>Total</span>
+        <strong id="st-total">0</strong>
+      </div>
+      <div class="kpi-pill ok">
+        <span>Active</span>
+        <strong id="st-active">0</strong>
+      </div>
+      <div class="kpi-pill warn">
+        <span>Checked Out</span>
+        <strong id="st-out">0</strong>
+      </div>
+      <div class="kpi-pill">
+        <span>Free Beds</span>
+        <strong id="st-free">0</strong>
+      </div>
+    </section>
+
+    <main class="screen-content">
+      <section class="view active">
+        <div class="card">
+          <h2>System Breakdown</h2>
+          <div class="occupancy-box" id="st-shelter-summary">Loading shelter status...</div>
+          <div class="occupancy-box" id="st-supply-summary">Loading supply status...</div>
+          <div class="occupancy-box" id="st-age-summary">Loading demographics...</div>
+        </div>
+
+        <div class="section-head">
+          <h2>All Records (<span id="st-record-count">0</span>)</h2>
+        </div>
+        <div id="status-records-list" class="card-stack"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/status.js"></script>
+</body>
+</html>

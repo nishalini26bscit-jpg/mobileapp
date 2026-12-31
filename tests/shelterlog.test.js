@@ -352,3 +352,25 @@ test('ShelterLog availability endpoint reports checked-in people and available s
   assert.equal(avail.shelters.length, 3);
   assert.equal(avail.shelters[0].checkedInPeople + avail.shelters[0].availableSpaces, avail.shelters[0].capacity);
 });
+
+test('ShelterLog status page and /api/status report all records', async (t) => {
+  const ctx = await setupServer();
+  t.after(() => ctx.close());
+
+  const statusPage = await fetch(`${ctx.baseUrl}/status`);
+  assert.equal(statusPage.status, 200);
+  assert.match(await statusPage.text(), /Records Status/);
+
+  await fetch(`${ctx.baseUrl}/api/residents/res-1001/checkout`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ destination: 'Home' })
+  });
+
+  const statusData = await (await fetch(`${ctx.baseUrl}/api/status`)).json();
+  assert.equal(statusData.records.totalRecords, 3);
+  assert.equal(statusData.records.activeCount, 2);
+  assert.equal(statusData.records.checkedOutCount, 1);
+  assert.equal(statusData.shelters.total, 3);
+  assert.equal(statusData.allRecords.length, 3);
+});
