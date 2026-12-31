@@ -396,3 +396,23 @@ test('ShelterLog safety guidelines page and /api/safety endpoint', async (t) => 
   assert.equal(cycloneOnly.hazards.length, 1);
   assert.equal(cycloneOnly.hazards[0].name, 'Cyclone Safety');
 });
+
+test('ShelterLog safety checklist toggles completion and persists', async (t) => {
+  const ctx = await setupServer();
+  t.after(() => ctx.close());
+
+  const initial = await (await fetch(`${ctx.baseUrl}/api/safety/checklist`)).json();
+  assert.equal(initial.totalCount, 5);
+  assert.equal(initial.completedCount, 0);
+
+  const toggled = await (
+    await fetch(`${ctx.baseUrl}/api/safety/checklist/chk-1`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ completed: true })
+    })
+  ).json();
+  assert.equal(toggled.completedCount, 1);
+  assert.equal(toggled.completionPercent, 20);
+  assert.equal(toggled.items.find((i) => i.id === 'chk-1').completed, true);
+});

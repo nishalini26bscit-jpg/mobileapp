@@ -57,6 +57,47 @@ document.querySelectorAll('[data-hazard-filter]').forEach((chip) => {
   });
 });
 
+function renderChecklist(checklist) {
+  document.getElementById('checklist-progress-label').textContent =
+    `${checklist.completedCount} / ${checklist.totalCount} completed`;
+  document.getElementById('checklist-percent').textContent = `${checklist.completionPercent}%`;
+  document.getElementById('checklist-progress-bar').style.width = `${checklist.completionPercent}%`;
+
+  document.getElementById('safety-checklist').innerHTML = checklist.items
+    .map(
+      (item) => `
+      <label class="checklist-item ${item.completed ? 'done' : ''}">
+        <div class="checklist-left">
+          <input type="checkbox" data-checklist-id="${esc(item.id)}" ${item.completed ? 'checked' : ''} />
+          <span class="checklist-title">${esc(item.title)}</span>
+        </div>
+        <span class="tag-pill">${esc(item.category)}</span>
+      </label>
+    `
+    )
+    .join('');
+}
+
+async function loadChecklist() {
+  const res = await fetch('/api/safety/checklist');
+  renderChecklist(await res.json());
+}
+
+document.addEventListener('change', async (e) => {
+  const cb = e.target.closest('[data-checklist-id]');
+  if (!cb) return;
+  const res = await fetch(`/api/safety/checklist/${cb.dataset.checklistId}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ completed: cb.checked })
+  });
+  if (res.ok) {
+    renderChecklist(await res.json());
+  }
+});
+
+loadChecklist().catch(() => {});
+
 loadSafety().catch((err) => {
   document.getElementById('safety-sections').innerHTML = `<div class="card"><p class="meta">${esc(err.message)}</p></div>`;
 });

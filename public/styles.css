@@ -635,6 +635,41 @@ body {
   color: var(--text);
 }
 
+.checklist-stack {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.checklist-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #070b14;
+  cursor: pointer;
+}
+
+.checklist-item.done {
+  border-color: rgba(16, 185, 129, 0.45);
+  opacity: 0.85;
+}
+
+.checklist-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.86rem;
+}
+
+.checklist-item.done .checklist-title {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
 .occupancy-box {
   display: flex;
   justify-content: space-between;
