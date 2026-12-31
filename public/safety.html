@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>Safety Guidelines — ShelterLog</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="phone-frame">
+    <header class="app-bar">
+      <div class="brand">
+        <a href="/app" title="Back to Dashboard">
+          <img src="/logo.svg" alt="ShelterLog" class="brand-logo-img" />
+        </a>
+        <div>
+          <h1>Safety Guidelines</h1>
+          <p class="subtitle">Emergency Shelter Procedures</p>
+        </div>
+      </div>
+      <div class="app-bar-actions">
+        <a href="/app" class="btn-ghost" style="text-decoration:none;">Dashboard</a>
+      </div>
+    </header>
+
+    <main class="screen-content">
+      <section class="view active">
+        <div class="card home-banner">
+          <span class="banner-eyebrow">Emergency Contacts</span>
+          <div id="safety-contacts" class="occupancy-box">Loading contacts...</div>
+        </div>
+
+        <div class="section-head">
+          <h2>Essential Guidance</h2>
+        </div>
+        <div id="safety-sections" class="card-stack"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/safety.js"></script>
+</body>
+</html>

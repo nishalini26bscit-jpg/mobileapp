@@ -374,3 +374,17 @@ test('ShelterLog status page and /api/status report all records', async (t) => {
   assert.equal(statusData.shelters.total, 3);
   assert.equal(statusData.allRecords.length, 3);
 });
+
+test('ShelterLog safety guidelines page and /api/safety endpoint', async (t) => {
+  const ctx = await setupServer();
+  t.after(() => ctx.close());
+
+  const safetyPage = await fetch(`${ctx.baseUrl}/safety`);
+  assert.equal(safetyPage.status, 200);
+  assert.match(await safetyPage.text(), /Safety Guidelines/);
+
+  const safetyData = await (await fetch(`${ctx.baseUrl}/api/safety`)).json();
+  assert.equal(safetyData.title, 'Emergency Safety Guidelines');
+  assert.ok(Array.isArray(safetyData.emergencyContacts) && safetyData.emergencyContacts.length >= 3);
+  assert.ok(Array.isArray(safetyData.sections) && safetyData.sections.length >= 3);
+});
