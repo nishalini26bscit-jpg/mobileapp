@@ -673,7 +673,48 @@ function getStatusSummary(dataFile = DEFAULT_DATA_FILE) {
   };
 }
 
-function getSafetyGuidelines() {
+function getSafetyGuidelines(hazardFilter = '') {
+  const hazards = [
+    {
+      id: 'flood',
+      name: 'Flood Safety',
+      alertLevel: 'high',
+      summary: 'Move to higher ground immediately and avoid all floodwaters.',
+      steps: [
+        'Before: Store drinking water, charge phones, and pack waterproof document bags.',
+        'During: Never walk, swim, or drive through moving floodwater ("Turn Around, Don\'t Drown").',
+        'After: Stay away from downed power lines and boil tap water until declared safe.'
+      ]
+    },
+    {
+      id: 'cyclone',
+      name: 'Cyclone Safety',
+      alertLevel: 'critical',
+      summary: 'Shelter in a reinforced interior room away from windows.',
+      steps: [
+        'Before: Secure loose outdoor items, board windows, and move to an open shelter early.',
+        'During: Stay indoors away from glass; do not go outside during the calm eye of the storm.',
+        'After: Watch for structural damage, flooding, and fallen trees before exiting shelter.'
+      ]
+    },
+    {
+      id: 'earthquake',
+      name: 'Earthquake Safety',
+      alertLevel: 'high',
+      summary: 'Drop, Cover, and Hold On until shaking stops.',
+      steps: [
+        'Before: Identify sturdy tables or interior walls and keep emergency footwear near beds.',
+        'During: Drop to hands and knees, cover your head/neck under sturdy shelter, and hold on.',
+        'After: Expect aftershocks, evacuate damaged buildings calmly, and avoid elevators.'
+      ]
+    }
+  ];
+
+  const filterKey = String(hazardFilter || '').trim().toLowerCase();
+  const filteredHazards = filterKey && filterKey !== 'all'
+    ? hazards.filter((h) => h.id === filterKey)
+    : hazards;
+
   return {
     title: 'Emergency Safety Guidelines',
     emergencyContacts: [
@@ -681,6 +722,7 @@ function getSafetyGuidelines() {
       { label: 'Disaster Helpline', number: '555-0100' },
       { label: 'Medical Dispatch', number: '555-0115' }
     ],
+    hazards: filteredHazards,
     sections: [
       {
         id: 'sg-arrival',

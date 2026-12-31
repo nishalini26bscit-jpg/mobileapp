@@ -149,7 +149,8 @@ function createServer(dataFile = store.DEFAULT_DATA_FILE) {
         return sendJson(res, 200, store.getStatusSummary(dataFile));
       }
       if (pathname === '/api/safety' && req.method === 'GET') {
-        return sendJson(res, 200, store.getSafetyGuidelines());
+        const hazard = reqUrl.searchParams.get('hazard') || '';
+        return sendJson(res, 200, store.getSafetyGuidelines(hazard));
       }
       if (pathname === '/api/shelters' && req.method === 'GET') {
         const q = reqUrl.searchParams.get('q') || '';
