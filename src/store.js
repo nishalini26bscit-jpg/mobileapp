@@ -379,6 +379,86 @@ function checkOutResident(id, payload = {}, dataFile = DEFAULT_DATA_FILE) {
   return resident;
 }
 
+function updateResident(id, payload = {}, dataFile = DEFAULT_DATA_FILE) {
+  const data = readData(dataFile);
+  recalculateOccupancy(data);
+  const resident = data.residents.find((r) => r.id === id);
+  if (!resident) {
+    const err = new Error('Resident not found.');
+    err.statusCode = 404;
+    throw err;
+  }
+
+  const nextName = payload.fullName !== undefined ? String(payload.fullName).trim() : resident.fullName;
+  if (!nextName) {
+    const err = new Error('Resident fullName cannot be empty.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const nextShelterId = payload.shelterId !== undefined ? String(payload.shelterId).trim() : resident.shelterId;
+  const nextFamilySize =
+    payload.familySize !== undefined ? Number(payload.familySize) : Number(resident.familySize || 1);
+  if (!Number.isFinite(nextFamilySize) || nextFamilySize < 1) {
+    const err = new Error('Party size must be at least 1.');
+    err.statusCode = 400;
+    throw err;
+  }
+  const party = Math.floor(nextFamilySize);
+
+  if (!resident.checkedOutAt) {
+    const targetShelter = data.shelters.find((s) => s.id === nextShelterId);
+    if (!targetShelter) {
+      const err = new Error('Target shelter not found.');
+      err.statusCode = 404;
+      throw err;
+    }
+    if (targetShelter.status === 'standby') {
+      const err = new Error('Cannot assign resident to a shelter on standby.');
+      err.statusCode = 409;
+      throw err;
+    }
+    const currentParty = resident.shelterId === nextShelterId ? Number(resident.familySize || 1) : 0;
+    if (targetShelter.occupied - currentParty + party > targetShelter.capacity) {
+      const err = new Error('Target shelter does not have enough available beds.');
+      err.statusCode = 409;
+      throw err;
+    }
+  }
+
+  resident.fullName = nextName;
+  resident.shelterId = nextShelterId;
+  resident.familySize = party;
+
+  if (payload.age !== undefined) {
+    const parsedAge = payload.age !== '' && payload.age !== null ? Number(payload.age) : null;
+    resident.age = parsedAge !== null && Number.isFinite(parsedAge) && parsedAge >= 0 ? Math.floor(parsedAge) : null;
+    if (resident.age !== null) {
+      resident.ageGroup = resident.age < 18 ? 'child' : resident.age >= 65 ? 'senior' : 'adult';
+    }
+  }
+  if (payload.phone !== undefined) resident.phone = String(payload.phone).trim() || 'N/A';
+  if (payload.location !== undefined) resident.location = String(payload.location).trim() || 'N/A';
+  if (payload.checkInDate !== undefined) resident.checkInDate = String(payload.checkInDate).trim();
+  if (payload.checkInTime !== undefined) resident.checkInTime = String(payload.checkInTime).trim();
+  if (payload.petCount !== undefined) {
+    const pets = Number(payload.petCount);
+    resident.petCount = Number.isFinite(pets) && pets > 0 ? Math.floor(pets) : 0;
+  }
+  if (payload.specialNeeds !== undefined) resident.specialNeeds = String(payload.specialNeeds).trim() || 'None';
+  if (payload.emergencyContact !== undefined) {
+    resident.emergencyContact = String(payload.emergencyContact).trim() || 'N/A';
+  }
+  if (payload.destination !== undefined && resident.checkedOutAt) {
+    resident.destination = String(payload.destination).trim() || 'Returned home';
+  }
+  resident.updatedAt = new Date().toISOString();
+
+  recalculateOccupancy(data);
+  writeData(data, dataFile);
+  return resident;
+}
+
 function upsertSupply(payload, dataFile = DEFAULT_DATA_FILE) {
   const shelterId = String(payload.shelterId || '').trim();
   const item = String(payload.item || '').trim();
@@ -508,5 +588,6 @@ module.exports = {
   registerUser,
   authenticateUser,
   getShelterDetails,
-  getCheckInHistory
+  getCheckInHistory,
+  updateResident
 };
