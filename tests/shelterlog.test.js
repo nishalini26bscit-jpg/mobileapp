@@ -387,4 +387,12 @@ test('ShelterLog safety guidelines page and /api/safety endpoint', async (t) => 
   assert.equal(safetyData.title, 'Emergency Safety Guidelines');
   assert.ok(Array.isArray(safetyData.emergencyContacts) && safetyData.emergencyContacts.length >= 3);
   assert.ok(Array.isArray(safetyData.sections) && safetyData.sections.length >= 3);
+  assert.deepEqual(
+    safetyData.hazards.map((h) => h.id),
+    ['flood', 'cyclone', 'earthquake']
+  );
+
+  const cycloneOnly = await (await fetch(`${ctx.baseUrl}/api/safety?hazard=cyclone`)).json();
+  assert.equal(cycloneOnly.hazards.length, 1);
+  assert.equal(cycloneOnly.hazards[0].name, 'Cyclone Safety');
 });

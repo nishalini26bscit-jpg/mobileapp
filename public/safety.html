@@ -33,7 +33,18 @@
         </div>
 
         <div class="section-head">
-          <h2>Essential Guidance</h2>
+          <h2>Disaster Safety Guides</h2>
+        </div>
+        <div class="chip-row" role="group" aria-label="Filter disaster safety guides">
+          <button type="button" class="chip active" data-hazard-filter="all">All</button>
+          <button type="button" class="chip" data-hazard-filter="flood">Flood</button>
+          <button type="button" class="chip" data-hazard-filter="cyclone">Cyclone</button>
+          <button type="button" class="chip" data-hazard-filter="earthquake">Earthquake</button>
+        </div>
+        <div id="safety-hazards" class="card-stack"></div>
+
+        <div class="section-head">
+          <h2>Shelter Guidance</h2>
         </div>
         <div id="safety-sections" class="card-stack"></div>
       </section>
