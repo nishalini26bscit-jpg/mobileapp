@@ -69,3 +69,33 @@ test('ShelterLog mobile API and PWA shell', async (t) => {
   });
   assert.equal(fullAttempt.status, 409);
 });
+
+test('ShelterLog mobile login page and email/password auth', async (t) => {
+  const ctx = await setupServer();
+  t.after(() => ctx.close());
+
+  const loginPage = await fetch(`${ctx.baseUrl}/login`);
+  assert.equal(loginPage.status, 200);
+  assert.match(await loginPage.text(), /Coordinator Sign In/);
+
+  const badLogin = await fetch(`${ctx.baseUrl}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'coordinator@shelterlog.org', password: 'wrong' })
+  });
+  assert.equal(badLogin.status, 401);
+
+  const okLogin = await fetch(`${ctx.baseUrl}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'coordinator@shelterlog.org', password: 'shelter123' })
+  });
+  assert.equal(okLogin.status, 200);
+  const cookie = okLogin.headers.get('set-cookie').split(';')[0];
+
+  const meRes = await fetch(`${ctx.baseUrl}/api/auth/me`, {
+    headers: { Cookie: cookie }
+  });
+  assert.equal(meRes.status, 200);
+  assert.equal((await meRes.json()).user.email, 'coordinator@shelterlog.org');
+});
