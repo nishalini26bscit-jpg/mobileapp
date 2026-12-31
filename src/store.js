@@ -478,6 +478,25 @@ function authenticateUser(payload, dataFile = DEFAULT_DATA_FILE) {
   return { id: user.id, name: user.name, email: user.email };
 }
 
+function getCheckInHistory(filters = {}, dataFile = DEFAULT_DATA_FILE) {
+  const data = readData(dataFile);
+  const shelterMap = Object.fromEntries(data.shelters.map((s) => [s.id, s.name]));
+  const statusFilter = filters.status || 'all';
+
+  return data.residents
+    .map((r) => ({
+      ...r,
+      shelterName: shelterMap[r.shelterId] || r.shelterId,
+      status: r.checkedOutAt ? 'checked-out' : 'active'
+    }))
+    .filter((r) => {
+      if (statusFilter !== 'all' && r.status !== statusFilter) return false;
+      if (filters.shelterId && r.shelterId !== filters.shelterId) return false;
+      return true;
+    })
+    .sort((a, b) => String(b.checkedInAt || '').localeCompare(String(a.checkedInAt || '')));
+}
+
 module.exports = {
   DEFAULT_DATA_FILE,
   getDashboardSummary,
@@ -488,5 +507,6 @@ module.exports = {
   upsertSupply,
   registerUser,
   authenticateUser,
-  getShelterDetails
+  getShelterDetails,
+  getCheckInHistory
 };
