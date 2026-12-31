@@ -7,6 +7,8 @@ const state = {
   shelterQuery: '',
   residentQuery: '',
   historyFilter: 'all',
+  historyShelter: '',
+  historyDate: '',
   historyQuery: ''
 };
 
@@ -122,6 +124,12 @@ function renderAll(data) {
   document.getElementById('resident-shelter-select').innerHTML = options;
   document.getElementById('supply-shelter-select').innerHTML = options;
   document.getElementById('edit-shelterId').innerHTML = options;
+  const historyShelterSelect = document.getElementById('history-shelter-filter');
+  const prevHistoryShelter = historyShelterSelect.value;
+  historyShelterSelect.innerHTML =
+    '<option value="">All Shelters</option>' +
+    state.shelters.map((s) => `<option value="${esc(s.id)}">${esc(s.name)} [${esc(s.id)}]</option>`).join('');
+  historyShelterSelect.value = prevHistoryShelter;
 
   const activeResidents = state.residents.filter((r) => !r.checkedOutAt);
   const checkedOutResidents = state.residents.filter((r) => Boolean(r.checkedOutAt));
@@ -221,6 +229,11 @@ function renderHistoryList() {
   const q = state.historyQuery.trim().toLowerCase();
   const records = state.history.filter((r) => {
     if (state.historyFilter !== 'all' && r.status !== state.historyFilter) return false;
+    if (state.historyShelter && r.shelterId !== state.historyShelter) return false;
+    if (state.historyDate) {
+      const recDate = String(r.checkInDate || (r.checkedInAt || '').slice(0, 10));
+      if (recDate !== state.historyDate) return false;
+    }
     if (!q) return true;
     return (
       String(r.fullName || '').toLowerCase().includes(q) ||
@@ -629,6 +642,30 @@ if (window.location.pathname === '/checkin') {
 
 document.getElementById('history-search').addEventListener('input', (e) => {
   state.historyQuery = e.target.value;
+  renderHistoryList();
+});
+
+document.getElementById('history-date-filter').addEventListener('change', (e) => {
+  state.historyDate = e.target.value;
+  renderHistoryList();
+});
+
+document.getElementById('history-shelter-filter').addEventListener('change', (e) => {
+  state.historyShelter = e.target.value;
+  renderHistoryList();
+});
+
+document.getElementById('clear-history-filters').addEventListener('click', () => {
+  state.historyFilter = 'all';
+  state.historyShelter = '';
+  state.historyDate = '';
+  state.historyQuery = '';
+  document.getElementById('history-search').value = '';
+  document.getElementById('history-date-filter').value = '';
+  document.getElementById('history-shelter-filter').value = '';
+  document.querySelectorAll('[data-history-filter]').forEach((c) => {
+    c.classList.toggle('active', c.dataset.historyFilter === 'all');
+  });
   renderHistoryList();
 });
 

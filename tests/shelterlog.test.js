@@ -311,3 +311,32 @@ test('ShelterLog search by name, ID, and location filters shelters and history',
   assert.equal(byResidentName.length, 1);
   assert.equal(byResidentName[0].id, 'res-1001');
 });
+
+test('ShelterLog filters history by date, shelterId, and status', async (t) => {
+  const ctx = await setupServer();
+  t.after(() => ctx.close());
+
+  await fetch(`${ctx.baseUrl}/api/residents`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      fullName: 'Nora Vale',
+      age: 29,
+      phone: '555-0411',
+      location: '10 Harbor Way',
+      checkInDate: '2026-12-30',
+      checkInTime: '09:15',
+      shelterId: 'sh-northside'
+    })
+  });
+
+  const byDate = await (await fetch(`${ctx.baseUrl}/api/history?date=2026-12-30`)).json();
+  assert.equal(byDate.length, 1);
+  assert.equal(byDate[0].fullName, 'Nora Vale');
+
+  const byShelterAndStatus = await (
+    await fetch(`${ctx.baseUrl}/api/history?shelterId=sh-northside&status=active`)
+  ).json();
+  assert.ok(byShelterAndStatus.length >= 2);
+  assert.ok(byShelterAndStatus.every((r) => r.shelterId === 'sh-northside' && r.status === 'active'));
+});

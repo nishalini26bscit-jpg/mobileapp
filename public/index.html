@@ -211,10 +211,23 @@
           <h2>Saved Check-In Records</h2>
           <div class="filter-bar">
             <input type="search" id="history-search" class="search-field" placeholder="Search records by name, ID, or location..." />
-            <div class="chip-row" role="group" aria-label="Filter check-in history">
-              <button type="button" class="chip active" data-history-filter="all">All</button>
-              <button type="button" class="chip" data-history-filter="active">Active</button>
-              <button type="button" class="chip" data-history-filter="checked-out">Checked Out</button>
+            <div class="row-2">
+              <label class="field-label">Filter by Date
+                <input type="date" id="history-date-filter" class="search-field" />
+              </label>
+              <label class="field-label">Filter by Shelter
+                <select id="history-shelter-filter" class="search-field">
+                  <option value="">All Shelters</option>
+                </select>
+              </label>
+            </div>
+            <div class="card-foot">
+              <div class="chip-row" role="group" aria-label="Filter check-in history">
+                <button type="button" class="chip active" data-history-filter="all">All</button>
+                <button type="button" class="chip" data-history-filter="active">Active</button>
+                <button type="button" class="chip" data-history-filter="checked-out">Checked Out</button>
+              </div>
+              <button type="button" class="btn-ghost" id="clear-history-filters">Clear</button>
             </div>
           </div>
         </div>
