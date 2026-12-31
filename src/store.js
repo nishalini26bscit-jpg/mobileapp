@@ -107,8 +107,19 @@ function createSeedData() {
         passwordHash: hashPassword('shelter123'),
         createdAt: now
       }
-    ]
+    ],
+    safetyChecklist: createDefaultChecklist()
   };
+}
+
+function createDefaultChecklist() {
+  return [
+    { id: 'chk-1', category: 'Power', title: 'Verify backup generator fuel and outdoor ventilation', completed: false, completedAt: null },
+    { id: 'chk-2', category: 'Medical', title: 'Restock first aid trauma kits and AED battery check', completed: false, completedAt: null },
+    { id: 'chk-3', category: 'Water & Food', title: 'Confirm 72-hour potable water reserve per bed', completed: false, completedAt: null },
+    { id: 'chk-4', category: 'Egress', title: 'Clear emergency exits and inspect exit signage', completed: false, completedAt: null },
+    { id: 'chk-5', category: 'Comms', title: 'Test emergency radio and satellite backup line', completed: false, completedAt: null }
+  ];
 }
 
 function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
@@ -148,6 +159,9 @@ function readData(dataFile = DEFAULT_DATA_FILE) {
         createdAt: new Date().toISOString()
       }
     ];
+  }
+  if (!Array.isArray(parsed.safetyChecklist) || parsed.safetyChecklist.length === 0) {
+    parsed.safetyChecklist = createDefaultChecklist();
   }
   return parsed;
 }
@@ -755,6 +769,33 @@ function getSafetyGuidelines(hazardFilter = '') {
   };
 }
 
+function formatChecklist(items) {
+  const completedCount = items.filter((i) => i.completed).length;
+  const totalCount = items.length;
+  const completionPercent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+  return { items, completedCount, totalCount, completionPercent };
+}
+
+function getSafetyChecklist(dataFile = DEFAULT_DATA_FILE) {
+  const data = readData(dataFile);
+  return formatChecklist(data.safetyChecklist);
+}
+
+function toggleSafetyChecklistItem(id, payload = {}, dataFile = DEFAULT_DATA_FILE) {
+  const data = readData(dataFile);
+  const item = data.safetyChecklist.find((i) => i.id === id);
+  if (!item) {
+    const err = new Error('Checklist item not found.');
+    err.statusCode = 404;
+    throw err;
+  }
+  const nextState = payload.completed !== undefined ? Boolean(payload.completed) : !item.completed;
+  item.completed = nextState;
+  item.completedAt = nextState ? new Date().toISOString() : null;
+  writeData(data, dataFile);
+  return formatChecklist(data.safetyChecklist);
+}
+
 module.exports = {
   DEFAULT_DATA_FILE,
   getDashboardSummary,
@@ -772,5 +813,7 @@ module.exports = {
   searchShelters,
   getAvailabilitySummary,
   getStatusSummary,
-  getSafetyGuidelines
+  getSafetyGuidelines,
+  getSafetyChecklist,
+  toggleSafetyChecklistItem
 };

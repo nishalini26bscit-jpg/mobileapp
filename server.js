@@ -152,6 +152,17 @@ function createServer(dataFile = store.DEFAULT_DATA_FILE) {
         const hazard = reqUrl.searchParams.get('hazard') || '';
         return sendJson(res, 200, store.getSafetyGuidelines(hazard));
       }
+      if (pathname === '/api/safety/checklist' && req.method === 'GET') {
+        return sendJson(res, 200, store.getSafetyChecklist(dataFile));
+      }
+      const checklistMatch = pathname.match(/^\/api\/safety\/checklist\/([^/]+)$/);
+      if (checklistMatch && req.method === 'PATCH') {
+        return sendJson(
+          res,
+          200,
+          store.toggleSafetyChecklistItem(checklistMatch[1], await readBody(req), dataFile)
+        );
+      }
       if (pathname === '/api/shelters' && req.method === 'GET') {
         const q = reqUrl.searchParams.get('q') || '';
         return sendJson(res, 200, store.searchShelters(q, dataFile));
