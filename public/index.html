@@ -93,34 +93,46 @@
         <div class="card">
           <h2>Shelter Check-In Form</h2>
           <form id="resident-form" class="stack-form">
-            <label class="field-label">Head of Household / Full Name
+            <label class="field-label">Name
               <input type="text" name="fullName" required placeholder="e.g. Jordan Lee" />
             </label>
             <div class="row-2">
-              <label class="field-label">Age Group
-                <select name="ageGroup">
-                  <option value="adult">Adult</option>
-                  <option value="child">Child</option>
-                  <option value="senior">Senior</option>
-                </select>
+              <label class="field-label">Age
+                <input type="number" name="age" min="0" max="120" required placeholder="e.g. 34" />
               </label>
-              <label class="field-label">Party Size
-                <input type="number" name="familySize" min="1" value="1" required />
+              <label class="field-label">Phone
+                <input type="tel" name="phone" required placeholder="e.g. 555-0192" />
+              </label>
+            </div>
+            <label class="field-label">Location
+              <input type="text" name="location" required placeholder="Current street / neighborhood" />
+            </label>
+            <div class="row-2">
+              <label class="field-label">Date
+                <input type="date" name="checkInDate" id="checkin-date" required />
+              </label>
+              <label class="field-label">Time
+                <input type="time" name="checkInTime" id="checkin-time" required />
               </label>
             </div>
             <div class="row-2">
               <label class="field-label">Assign Shelter
                 <select name="shelterId" id="resident-shelter-select" required></select>
               </label>
+              <label class="field-label">Party Size
+                <input type="number" name="familySize" min="1" value="1" required />
+              </label>
+            </div>
+            <div class="row-2">
               <label class="field-label">Pets
                 <input type="number" name="petCount" min="0" value="0" />
+              </label>
+              <label class="field-label">Emergency Contact
+                <input type="text" name="emergencyContact" placeholder="Backup phone / name" />
               </label>
             </div>
             <label class="field-label">Medical / Special Needs
               <input type="text" name="specialNeeds" placeholder="Allergies, mobility, medication..." />
-            </label>
-            <label class="field-label">Emergency Contact Phone
-              <input type="text" name="emergencyContact" placeholder="e.g. 555-0192" />
             </label>
             <button type="submit" class="btn-primary">Complete Check-In</button>
           </form>

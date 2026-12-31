@@ -111,10 +111,11 @@ function renderAll(data) {
           (r) => `
         <article class="card">
           <div class="card-top">
-            <h3>${esc(r.fullName)}</h3>
+            <h3>${esc(r.fullName)}${r.age !== null && r.age !== undefined ? ` (${r.age})` : ''}</h3>
             <span class="badge badge-open">${esc(r.ageGroup)} &bull; ${r.familySize || 1} bed(s)</span>
           </div>
-          <p class="meta">${esc(shelterName(r.shelterId))} &bull; Needs: ${esc(r.specialNeeds)}${r.petCount ? ` &bull; ${r.petCount} pet(s)` : ''}</p>
+          <p class="meta">${esc(shelterName(r.shelterId))} &bull; From: ${esc(r.location || 'N/A')} &bull; ${esc(r.checkInDate || '')} ${esc(r.checkInTime || '')}</p>
+          <p class="meta">Phone: ${esc(r.phone || r.emergencyContact)} &bull; Needs: ${esc(r.specialNeeds)}${r.petCount ? ` &bull; ${r.petCount} pet(s)` : ''}</p>
           <div class="card-foot">
             <span>ICE: ${esc(r.emergencyContact)}</span>
             <button class="btn-ghost" data-checkout="${esc(r.id)}">Check Out</button>
@@ -181,6 +182,20 @@ document.getElementById('shelter-form').addEventListener('submit', async (e) => 
   }
 });
 
+function setDefaultCheckInDateTime() {
+  const now = new Date();
+  const dateEl = document.getElementById('checkin-date');
+  const timeEl = document.getElementById('checkin-time');
+  if (dateEl && !dateEl.value) {
+    dateEl.value = now.toISOString().slice(0, 10);
+  }
+  if (timeEl && !timeEl.value) {
+    timeEl.value = now.toTimeString().slice(0, 5);
+  }
+}
+
+setDefaultCheckInDateTime();
+
 document.getElementById('resident-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const fd = new FormData(e.target);
@@ -189,7 +204,11 @@ document.getElementById('resident-form').addEventListener('submit', async (e) =>
       method: 'POST',
       body: JSON.stringify({
         fullName: fd.get('fullName'),
-        ageGroup: fd.get('ageGroup'),
+        age: Number(fd.get('age')),
+        phone: fd.get('phone'),
+        location: fd.get('location'),
+        checkInDate: fd.get('checkInDate'),
+        checkInTime: fd.get('checkInTime'),
         familySize: Number(fd.get('familySize') || 1),
         petCount: Number(fd.get('petCount') || 0),
         shelterId: fd.get('shelterId'),
@@ -198,6 +217,7 @@ document.getElementById('resident-form').addEventListener('submit', async (e) =>
       })
     });
     e.target.reset();
+    setDefaultCheckInDateTime();
     await refresh();
     showToast('Evacuee checked in.');
   } catch (err) {

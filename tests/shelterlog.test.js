@@ -167,7 +167,11 @@ test('ShelterLog check-in form supports party size and /checkin route', async (t
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       fullName: 'Carlos Diaz',
-      ageGroup: 'adult',
+      age: 38,
+      phone: '555-0333',
+      location: '22 River Rd',
+      checkInDate: '2026-12-31',
+      checkInTime: '13:20',
       familySize: 3,
       petCount: 1,
       shelterId: shelter.id
@@ -175,6 +179,11 @@ test('ShelterLog check-in form supports party size and /checkin route', async (t
   });
   assert.equal(groupCheckIn.status, 201);
   const resData = await groupCheckIn.json();
+  assert.equal(resData.age, 38);
+  assert.equal(resData.phone, '555-0333');
+  assert.equal(resData.location, '22 River Rd');
+  assert.equal(resData.checkInDate, '2026-12-31');
+  assert.equal(resData.checkInTime, '13:20');
   assert.equal(resData.familySize, 3);
   assert.equal(resData.petCount, 1);
 
