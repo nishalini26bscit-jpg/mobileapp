@@ -606,6 +606,11 @@ body {
   padding: 9px 4px;
 }
 
+.btn-danger-ghost {
+  color: var(--danger);
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
 .occupancy-box {
   display: flex;
   justify-content: space-between;

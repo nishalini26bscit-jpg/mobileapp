@@ -167,6 +167,7 @@ function renderAll(data) {
             <div class="btn-group">
               <button class="btn-ghost" data-edit-record="${esc(r.id)}">Edit</button>
               <button class="btn-ghost" data-checkout="${esc(r.id)}">Check Out</button>
+              <button class="btn-ghost btn-danger-ghost" data-delete-record="${esc(r.id)}">Delete</button>
             </div>
           </div>
         </article>
@@ -230,7 +231,10 @@ function renderHistoryList() {
           }
           <div class="card-foot">
             <span>Needs: ${esc(r.specialNeeds || 'None')}</span>
-            <button class="btn-ghost" data-edit-record="${esc(r.id)}">Edit Record</button>
+            <div class="btn-group">
+              <button class="btn-ghost" data-edit-record="${esc(r.id)}">Edit Record</button>
+              <button class="btn-ghost btn-danger-ghost" data-delete-record="${esc(r.id)}">Delete</button>
+            </div>
           </div>
         </article>
       `
@@ -532,6 +536,18 @@ document.addEventListener('click', async (e) => {
       record.emergencyContact && record.emergencyContact !== 'N/A' ? record.emergencyContact : '';
     document.getElementById('edit-specialNeeds').value = record.specialNeeds || '';
     document.getElementById('edit-record-modal').classList.remove('hidden');
+    return;
+  }
+
+  const deleteBtn = e.target.closest('[data-delete-record]');
+  if (deleteBtn) {
+    try {
+      await api(`/api/residents/${deleteBtn.dataset.deleteRecord}`, { method: 'DELETE' });
+      await refresh();
+      showToast('Record deleted.');
+    } catch (err) {
+      showToast(err.message, true);
+    }
   }
 });
 

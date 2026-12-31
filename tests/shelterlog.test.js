@@ -270,3 +270,23 @@ test('ShelterLog edit record endpoint updates resident fields and occupancy', as
   const detail = await (await fetch(`${ctx.baseUrl}/api/shelters/sh-central`)).json();
   assert.equal(detail.shelter.occupied, 3);
 });
+
+test('ShelterLog delete record endpoint removes resident and updates occupancy', async (t) => {
+  const ctx = await setupServer();
+  t.after(() => ctx.close());
+
+  const delRes = await fetch(`${ctx.baseUrl}/api/residents/res-1001`, { method: 'DELETE' });
+  assert.equal(delRes.status, 200);
+  const body = await delRes.json();
+  assert.equal(body.deleted, true);
+  assert.equal(body.id, 'res-1001');
+
+  const history = await (await fetch(`${ctx.baseUrl}/api/history`)).json();
+  assert.ok(!history.some((r) => r.id === 'res-1001'));
+
+  const detail = await (await fetch(`${ctx.baseUrl}/api/shelters/sh-central`)).json();
+  assert.equal(detail.shelter.occupied, 1);
+
+  const missing = await fetch(`${ctx.baseUrl}/api/residents/res-1001`, { method: 'DELETE' });
+  assert.equal(missing.status, 404);
+});
