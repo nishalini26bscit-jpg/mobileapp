@@ -1,0 +1,9 @@
+{
+  "name": "ShelterLog Mobile",
+  "short_name": "ShelterLog",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#f59e0b",
+  "description": "Mobile-first emergency shelter capacity, evacuee intake, and supply tracker."
+}
