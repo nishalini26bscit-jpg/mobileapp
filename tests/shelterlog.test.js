@@ -99,3 +99,37 @@ test('ShelterLog mobile login page and email/password auth', async (t) => {
   assert.equal(meRes.status, 200);
   assert.equal((await meRes.json()).user.email, 'coordinator@shelterlog.org');
 });
+
+test('ShelterLog registration page and user creation', async (t) => {
+  const ctx = await setupServer();
+  t.after(() => ctx.close());
+
+  const regPage = await fetch(`${ctx.baseUrl}/register`);
+  assert.equal(regPage.status, 200);
+  assert.match(await regPage.text(), /Create Account/);
+
+  const regRes = await fetch(`${ctx.baseUrl}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: 'Riley Morgan',
+      email: 'riley@shelterlog.org',
+      password: 'password123'
+    })
+  });
+  assert.equal(regRes.status, 201);
+  const created = await regRes.json();
+  assert.equal(created.user.name, 'Riley Morgan');
+  assert.equal(created.user.email, 'riley@shelterlog.org');
+
+  const dupRes = await fetch(`${ctx.baseUrl}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: 'Riley Morgan',
+      email: 'riley@shelterlog.org',
+      password: 'password123'
+    })
+  });
+  assert.equal(dupRes.status, 409);
+});
