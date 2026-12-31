@@ -65,7 +65,7 @@ function serveStatic(reqPath, res) {
     safePath = '/login.html';
   } else if (reqPath === '/register') {
     safePath = '/register.html';
-  } else if (reqPath === '/app' || reqPath === '/checkin') {
+  } else if (reqPath === '/app' || reqPath === '/checkin' || reqPath === '/checkout') {
     safePath = '/index.html';
   }
   const resolved = path.normalize(path.join(PUBLIC_DIR, safePath));
@@ -159,7 +159,8 @@ function createServer(dataFile = store.DEFAULT_DATA_FILE) {
       }
       const checkoutMatch = pathname.match(/^\/api\/residents\/([^/]+)\/checkout$/);
       if (checkoutMatch && req.method === 'POST') {
-        return sendJson(res, 200, store.checkOutResident(checkoutMatch[1], dataFile));
+        const body = await readBody(req);
+        return sendJson(res, 200, store.checkOutResident(checkoutMatch[1], body, dataFile));
       }
       if (pathname === '/api/supplies' && req.method === 'GET') {
         return sendJson(res, 200, store.getDashboardSummary(dataFile).supplies);

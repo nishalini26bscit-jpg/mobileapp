@@ -354,8 +354,12 @@ function checkInResident(payload, dataFile = DEFAULT_DATA_FILE) {
   return resident;
 }
 
-function checkOutResident(id, dataFile = DEFAULT_DATA_FILE) {
-  const data = readData(dataFile);
+function checkOutResident(id, payload = {}, dataFile = DEFAULT_DATA_FILE) {
+  const opts = typeof payload === 'string' ? { dataFile: payload } : {};
+  const targetFile = typeof payload === 'string' ? payload : dataFile;
+  const details = typeof payload === 'object' && payload !== null ? payload : {};
+
+  const data = readData(targetFile);
   const resident = data.residents.find((r) => r.id === id);
   if (!resident) {
     const err = new Error('Resident not found.');
@@ -363,9 +367,14 @@ function checkOutResident(id, dataFile = DEFAULT_DATA_FILE) {
     throw err;
   }
   if (!resident.checkedOutAt) {
-    resident.checkedOutAt = new Date().toISOString();
+    const nowIso = new Date().toISOString();
+    resident.checkedOutAt = nowIso;
+    resident.checkOutDate = String(details.checkOutDate || nowIso.slice(0, 10)).trim();
+    resident.checkOutTime = String(details.checkOutTime || nowIso.slice(11, 16)).trim();
+    resident.destination = String(details.destination || 'Returned home').trim() || 'Returned home';
+    resident.checkOutNotes = String(details.notes || '').trim();
     recalculateOccupancy(data);
-    writeData(data, dataFile);
+    writeData(data, targetFile);
   }
   return resident;
 }
