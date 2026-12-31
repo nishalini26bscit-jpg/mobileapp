@@ -200,6 +200,27 @@ function getDashboardSummary(dataFile = DEFAULT_DATA_FILE) {
   };
 }
 
+function getShelterDetails(id, dataFile = DEFAULT_DATA_FILE) {
+  const data = readData(dataFile);
+  recalculateOccupancy(data);
+  const shelter = data.shelters.find((s) => s.id === id);
+  if (!shelter) {
+    const err = new Error('Shelter not found.');
+    err.statusCode = 404;
+    throw err;
+  }
+  const activeResidents = data.residents.filter((r) => r.shelterId === id && !r.checkedOutAt);
+  const supplies = data.supplies.filter((item) => item.shelterId === id);
+  return {
+    shelter: {
+      ...shelter,
+      availableBeds: Math.max(0, shelter.capacity - shelter.occupied)
+    },
+    activeResidents,
+    supplies
+  };
+}
+
 function createShelter(payload, dataFile = DEFAULT_DATA_FILE) {
   const name = String(payload.name || '').trim();
   const location = String(payload.location || '').trim();
@@ -417,5 +438,6 @@ module.exports = {
   checkOutResident,
   upsertSupply,
   registerUser,
-  authenticateUser
+  authenticateUser,
+  getShelterDetails
 };

@@ -145,6 +145,9 @@ function createServer(dataFile = store.DEFAULT_DATA_FILE) {
         return sendJson(res, 201, store.createShelter(await readBody(req), dataFile));
       }
       const shelterMatch = pathname.match(/^\/api\/shelters\/([^/]+)$/);
+      if (shelterMatch && req.method === 'GET') {
+        return sendJson(res, 200, store.getShelterDetails(shelterMatch[1], dataFile));
+      }
       if (shelterMatch && req.method === 'PATCH') {
         return sendJson(res, 200, store.updateShelter(shelterMatch[1], await readBody(req), dataFile));
       }
