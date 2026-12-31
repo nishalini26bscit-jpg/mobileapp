@@ -168,6 +168,9 @@ function createServer(dataFile = store.DEFAULT_DATA_FILE) {
       if (residentMatch && req.method === 'PATCH') {
         return sendJson(res, 200, store.updateResident(residentMatch[1], await readBody(req), dataFile));
       }
+      if (residentMatch && req.method === 'DELETE') {
+        return sendJson(res, 200, store.deleteResident(residentMatch[1], dataFile));
+      }
       const checkoutMatch = pathname.match(/^\/api\/residents\/([^/]+)\/checkout$/);
       if (checkoutMatch && req.method === 'POST') {
         const body = await readBody(req);

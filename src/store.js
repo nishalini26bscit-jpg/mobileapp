@@ -577,6 +577,20 @@ function getCheckInHistory(filters = {}, dataFile = DEFAULT_DATA_FILE) {
     .sort((a, b) => String(b.checkedInAt || '').localeCompare(String(a.checkedInAt || '')));
 }
 
+function deleteResident(id, dataFile = DEFAULT_DATA_FILE) {
+  const data = readData(dataFile);
+  const idx = data.residents.findIndex((r) => r.id === id);
+  if (idx === -1) {
+    const err = new Error('Resident not found.');
+    err.statusCode = 404;
+    throw err;
+  }
+  data.residents.splice(idx, 1);
+  recalculateOccupancy(data);
+  writeData(data, dataFile);
+  return { deleted: true, id };
+}
+
 module.exports = {
   DEFAULT_DATA_FILE,
   getDashboardSummary,
@@ -589,5 +603,6 @@ module.exports = {
   authenticateUser,
   getShelterDetails,
   getCheckInHistory,
-  updateResident
+  updateResident,
+  deleteResident
 };
