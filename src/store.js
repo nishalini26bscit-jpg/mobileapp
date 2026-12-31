@@ -636,6 +636,43 @@ function deleteResident(id, dataFile = DEFAULT_DATA_FILE) {
   return { deleted: true, id };
 }
 
+function getStatusSummary(dataFile = DEFAULT_DATA_FILE) {
+  const summary = getDashboardSummary(dataFile);
+  const allRecords = getCheckInHistory({ status: 'all' }, dataFile);
+  const activeCount = allRecords.filter((r) => r.status === 'active').length;
+  const checkedOutCount = allRecords.filter((r) => r.status === 'checked-out').length;
+
+  const byAgeGroup = { adult: 0, child: 0, senior: 0 };
+  for (const r of allRecords) {
+    const grp = byAgeGroup[r.ageGroup] !== undefined ? r.ageGroup : 'adult';
+    byAgeGroup[grp] += 1;
+  }
+
+  return {
+    generatedAt: new Date().toISOString(),
+    records: {
+      totalRecords: allRecords.length,
+      activeCount,
+      checkedOutCount,
+      totalBedsOccupied: summary.metrics.checkedInPeople,
+      totalSpacesAvailable: summary.metrics.availableSpaces,
+      byAgeGroup
+    },
+    shelters: {
+      total: summary.shelters.length,
+      open: summary.shelters.filter((s) => s.status === 'open').length,
+      full: summary.shelters.filter((s) => s.status === 'full').length,
+      standby: summary.shelters.filter((s) => s.status === 'standby').length
+    },
+    supplies: {
+      total: summary.supplies.length,
+      lowStock: summary.metrics.lowStockSupplies,
+      adequate: summary.supplies.length - summary.metrics.lowStockSupplies
+    },
+    allRecords
+  };
+}
+
 module.exports = {
   DEFAULT_DATA_FILE,
   getDashboardSummary,
@@ -651,5 +688,6 @@ module.exports = {
   updateResident,
   deleteResident,
   searchShelters,
-  getAvailabilitySummary
+  getAvailabilitySummary,
+  getStatusSummary
 };

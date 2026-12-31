@@ -65,6 +65,8 @@ function serveStatic(reqPath, res) {
     safePath = '/login.html';
   } else if (reqPath === '/register') {
     safePath = '/register.html';
+  } else if (reqPath === '/status') {
+    safePath = '/status.html';
   } else if (reqPath === '/app' || reqPath === '/checkin' || reqPath === '/checkout' || reqPath === '/history') {
     safePath = '/index.html';
   }
@@ -140,6 +142,9 @@ function createServer(dataFile = store.DEFAULT_DATA_FILE) {
       }
       if (pathname === '/api/availability' && req.method === 'GET') {
         return sendJson(res, 200, store.getAvailabilitySummary(dataFile));
+      }
+      if (pathname === '/api/status' && req.method === 'GET') {
+        return sendJson(res, 200, store.getStatusSummary(dataFile));
       }
       if (pathname === '/api/shelters' && req.method === 'GET') {
         const q = reqUrl.searchParams.get('q') || '';
