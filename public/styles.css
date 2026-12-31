@@ -595,6 +595,17 @@ body {
   grid-template-columns: repeat(4, 1fr);
 }
 
+.bottom-nav-5 {
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  padding: 8px 6px;
+}
+
+.bottom-nav-5 .nav-btn {
+  font-size: 0.74rem;
+  padding: 9px 4px;
+}
+
 .occupancy-box {
   display: flex;
   justify-content: space-between;

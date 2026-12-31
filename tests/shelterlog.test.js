@@ -219,3 +219,26 @@ test('ShelterLog check-out form records departure details and frees beds', async
   assert.equal(updated.checkOutDate, '2026-12-31');
   assert.equal(updated.checkOutTime, '14:30');
 });
+
+test('ShelterLog history endpoint and /history route show saved check-in records', async (t) => {
+  const ctx = await setupServer();
+  t.after(() => ctx.close());
+
+  const historyPage = await fetch(`${ctx.baseUrl}/history`);
+  assert.equal(historyPage.status, 200);
+  assert.match(await historyPage.text(), /Saved Check-In Records/);
+
+  await fetch(`${ctx.baseUrl}/api/residents/res-1001/checkout`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ destination: 'Home' })
+  });
+
+  const allHistory = await (await fetch(`${ctx.baseUrl}/api/history`)).json();
+  assert.ok(allHistory.length >= 3);
+  assert.ok(allHistory.some((r) => r.id === 'res-1001' && r.status === 'checked-out'));
+  assert.ok(allHistory.some((r) => r.status === 'active' && r.shelterName));
+
+  const activeOnly = await (await fetch(`${ctx.baseUrl}/api/history?status=active`)).json();
+  assert.ok(activeOnly.every((r) => r.status === 'active'));
+});

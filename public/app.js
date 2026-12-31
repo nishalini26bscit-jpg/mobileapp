@@ -2,8 +2,11 @@ const state = {
   shelters: [],
   residents: [],
   supplies: [],
+  history: [],
   shelterFilter: 'all',
-  shelterQuery: ''
+  shelterQuery: '',
+  historyFilter: 'all',
+  historyQuery: ''
 };
 
 function showToast(msg, isError = false) {
@@ -188,8 +191,51 @@ function renderAll(data) {
     .join('');
 }
 
+function renderHistoryList() {
+  const q = state.historyQuery.trim().toLowerCase();
+  const records = state.history.filter((r) => {
+    if (state.historyFilter !== 'all' && r.status !== state.historyFilter) return false;
+    if (!q) return true;
+    return (
+      String(r.fullName || '').toLowerCase().includes(q) ||
+      String(r.phone || '').toLowerCase().includes(q) ||
+      String(r.location || '').toLowerCase().includes(q) ||
+      String(r.shelterName || '').toLowerCase().includes(q)
+    );
+  });
+
+  document.getElementById('history-count-heading').textContent = `Check-In History (${records.length})`;
+  document.getElementById('history-list').innerHTML = records.length
+    ? records
+        .map(
+          (r) => `
+        <article class="card">
+          <div class="card-top">
+            <h3>${esc(r.fullName)}${r.age !== null && r.age !== undefined ? ` (${r.age})` : ''}</h3>
+            <span class="badge ${r.status === 'active' ? 'badge-open' : 'badge-standby'}">
+              ${r.status === 'active' ? 'ACTIVE' : 'CHECKED OUT'}
+            </span>
+          </div>
+          <p class="meta">Shelter: ${esc(r.shelterName)} [<code>${esc(r.shelterId)}</code>]</p>
+          <p class="meta">Check-In: ${esc(r.checkInDate || (r.checkedInAt || '').slice(0, 10))} ${esc(r.checkInTime || '')} &bull; Party: ${r.familySize || 1} bed(s)</p>
+          <p class="meta">Phone: ${esc(r.phone || r.emergencyContact)} &bull; From: ${esc(r.location || 'N/A')}</p>
+          ${
+            r.status === 'checked-out'
+              ? `<p class="meta">Check-Out: ${esc(r.checkOutDate || '')} ${esc(r.checkOutTime || '')} &bull; Destination: ${esc(r.destination || 'Returned home')}</p>`
+              : ''
+          }
+        </article>
+      `
+        )
+        .join('')
+    : '<div class="card"><p class="meta">No saved check-in records match your filter.</p></div>';
+}
+
 async function refresh() {
-  renderAll(await api('/api/dashboard'));
+  const [dashboard, history] = await Promise.all([api('/api/dashboard'), api('/api/history')]);
+  state.history = history;
+  renderAll(dashboard);
+  renderHistoryList();
 }
 
 document.querySelectorAll('.nav-btn').forEach((btn) => {
@@ -470,7 +516,26 @@ if (window.location.pathname === '/checkin') {
   document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
   document.querySelector('.nav-btn[data-view="checkout"]').classList.add('active');
   document.getElementById('view-checkout').classList.add('active');
+} else if (window.location.pathname === '/history') {
+  document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+  document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+  document.querySelector('.nav-btn[data-view="history"]').classList.add('active');
+  document.getElementById('view-history').classList.add('active');
 }
+
+document.getElementById('history-search').addEventListener('input', (e) => {
+  state.historyQuery = e.target.value;
+  renderHistoryList();
+});
+
+document.querySelectorAll('[data-history-filter]').forEach((chip) => {
+  chip.addEventListener('click', () => {
+    state.historyFilter = chip.dataset.historyFilter;
+    document.querySelectorAll('[data-history-filter]').forEach((c) => c.classList.remove('active'));
+    chip.classList.add('active');
+    renderHistoryList();
+  });
+});
 
 document.getElementById('close-shelter-modal').addEventListener('click', () => {
   document.getElementById('shelter-modal').classList.add('hidden');

@@ -204,12 +204,32 @@
         </div>
         <div id="checkout-history-list" class="card-stack"></div>
       </section>
+
+      <section id="view-history" class="view">
+        <div class="card">
+          <h2>Saved Check-In Records</h2>
+          <div class="filter-bar">
+            <input type="search" id="history-search" class="search-field" placeholder="Search by name, phone, location, or shelter..." />
+            <div class="chip-row" role="group" aria-label="Filter check-in history">
+              <button type="button" class="chip active" data-history-filter="all">All</button>
+              <button type="button" class="chip" data-history-filter="active">Active</button>
+              <button type="button" class="chip" data-history-filter="checked-out">Checked Out</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h2 id="history-count-heading">Check-In History</h2>
+        </div>
+        <div id="history-list" class="card-stack"></div>
+      </section>
     </main>
 
-    <nav class="bottom-nav bottom-nav-4" role="tablist" aria-label="Primary Navigation">
+    <nav class="bottom-nav bottom-nav-5" role="tablist" aria-label="Primary Navigation">
       <button class="nav-btn active" data-view="shelters" role="tab" aria-selected="true">Home</button>
       <button class="nav-btn" data-view="intake" role="tab" aria-selected="false">Check-In</button>
       <button class="nav-btn" data-view="checkout" role="tab" aria-selected="false">Check-Out</button>
+      <button class="nav-btn" data-view="history" role="tab" aria-selected="false">History</button>
       <button class="nav-btn" data-view="supplies" role="tab" aria-selected="false">Supplies</button>
     </nav>
   </div>
