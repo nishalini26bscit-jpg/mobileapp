@@ -179,25 +179,36 @@ function generateId(prefix) {
   return `${prefix}-${crypto.randomBytes(3).toString('hex')}`;
 }
 
+function enrichShelter(s) {
+  const availableBeds = Math.max(0, s.capacity - s.occupied);
+  const occupancyPercent = s.capacity > 0 ? Math.min(100, Math.round((s.occupied / s.capacity) * 100)) : 0;
+  return {
+    ...s,
+    availableBeds,
+    occupancyPercent
+  };
+}
+
 function getDashboardSummary(dataFile = DEFAULT_DATA_FILE) {
   const data = readData(dataFile);
   recalculateOccupancy(data);
-  const totalCapacity = data.shelters.reduce((sum, s) => sum + s.capacity, 0);
-  const totalOccupied = data.shelters.reduce((sum, s) => sum + s.occupied, 0);
-  const openShelters = data.shelters.filter((s) => s.status === 'open').length;
+  const shelters = data.shelters.map(enrichShelter);
+  const totalCapacity = shelters.reduce((sum, s) => sum + s.capacity, 0);
+  const totalOccupied = shelters.reduce((sum, s) => sum + s.occupied, 0);
+  const openShelters = shelters.filter((s) => s.status === 'open').length;
   const activeResidents = data.residents.filter((r) => !r.checkedOutAt).length;
   const lowStockSupplies = data.supplies.filter((item) => item.quantity <= item.minThreshold).length;
 
   return {
     metrics: {
-      totalShelters: data.shelters.length,
+      totalShelters: shelters.length,
       openShelters,
       totalCapacity,
       totalOccupied,
       activeResidents,
       lowStockSupplies
     },
-    shelters: data.shelters,
+    shelters,
     residents: data.residents,
     supplies: data.supplies
   };
@@ -215,10 +226,7 @@ function getShelterDetails(id, dataFile = DEFAULT_DATA_FILE) {
   const activeResidents = data.residents.filter((r) => r.shelterId === id && !r.checkedOutAt);
   const supplies = data.supplies.filter((item) => item.shelterId === id);
   return {
-    shelter: {
-      ...shelter,
-      availableBeds: Math.max(0, shelter.capacity - shelter.occupied)
-    },
+    shelter: enrichShelter(shelter),
     activeResidents,
     supplies
   };
