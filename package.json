@@ -1,0 +1,17 @@
+{
+  "name": "shelterlog-mobile",
+  "version": "1.0.0",
+  "description": "Mobile-first emergency shelter management PWA (ShelterLog).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/shelterlog.test.js"
+  },
+  "keywords": [
+    "mobile",
+    "pwa",
+    "emergency",
+    "shelterlog"
+  ],
+  "license": "MIT"
+}
