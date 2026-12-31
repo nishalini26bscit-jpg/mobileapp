@@ -242,3 +242,31 @@ test('ShelterLog history endpoint and /history route show saved check-in records
   const activeOnly = await (await fetch(`${ctx.baseUrl}/api/history?status=active`)).json();
   assert.ok(activeOnly.every((r) => r.status === 'active'));
 });
+
+test('ShelterLog edit record endpoint updates resident fields and occupancy', async (t) => {
+  const ctx = await setupServer();
+  t.after(() => ctx.close());
+
+  const patchRes = await fetch(`${ctx.baseUrl}/api/residents/res-1002`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      fullName: 'Arthur Pendelton Jr.',
+      age: 72,
+      phone: '555-9900',
+      location: '15 Maple Ln',
+      familySize: 2,
+      specialNeeds: 'Oxygen + wheelchair'
+    })
+  });
+  assert.equal(patchRes.status, 200);
+  const updated = await patchRes.json();
+  assert.equal(updated.fullName, 'Arthur Pendelton Jr.');
+  assert.equal(updated.age, 72);
+  assert.equal(updated.phone, '555-9900');
+  assert.equal(updated.location, '15 Maple Ln');
+  assert.equal(updated.familySize, 2);
+
+  const detail = await (await fetch(`${ctx.baseUrl}/api/shelters/sh-central`)).json();
+  assert.equal(detail.shelter.occupied, 3);
+});

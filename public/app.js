@@ -120,6 +120,7 @@ function renderAll(data) {
     .join('');
   document.getElementById('resident-shelter-select').innerHTML = options;
   document.getElementById('supply-shelter-select').innerHTML = options;
+  document.getElementById('edit-shelterId').innerHTML = options;
 
   const activeResidents = state.residents.filter((r) => !r.checkedOutAt);
   const checkedOutResidents = state.residents.filter((r) => Boolean(r.checkedOutAt));
@@ -163,7 +164,10 @@ function renderAll(data) {
           <p class="meta">Phone: ${esc(r.phone || r.emergencyContact)} &bull; Needs: ${esc(r.specialNeeds)}${r.petCount ? ` &bull; ${r.petCount} pet(s)` : ''}</p>
           <div class="card-foot">
             <span>ICE: ${esc(r.emergencyContact)}</span>
-            <button class="btn-ghost" data-checkout="${esc(r.id)}">Check Out</button>
+            <div class="btn-group">
+              <button class="btn-ghost" data-edit-record="${esc(r.id)}">Edit</button>
+              <button class="btn-ghost" data-checkout="${esc(r.id)}">Check Out</button>
+            </div>
           </div>
         </article>
       `
@@ -224,6 +228,10 @@ function renderHistoryList() {
               ? `<p class="meta">Check-Out: ${esc(r.checkOutDate || '')} ${esc(r.checkOutTime || '')} &bull; Destination: ${esc(r.destination || 'Returned home')}</p>`
               : ''
           }
+          <div class="card-foot">
+            <span>Needs: ${esc(r.specialNeeds || 'None')}</span>
+            <button class="btn-ghost" data-edit-record="${esc(r.id)}">Edit Record</button>
+          </div>
         </article>
       `
         )
@@ -503,6 +511,60 @@ document.addEventListener('click', async (e) => {
     document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
     document.querySelector('.nav-btn[data-view="intake"]').classList.add('active');
     document.getElementById('view-intake').classList.add('active');
+    return;
+  }
+
+  const editBtn = e.target.closest('[data-edit-record]');
+  if (editBtn) {
+    const record = state.residents.find((r) => r.id === editBtn.dataset.editRecord);
+    if (!record) return;
+    document.getElementById('edit-record-id').value = record.id;
+    document.getElementById('edit-fullName').value = record.fullName || '';
+    document.getElementById('edit-age').value = record.age ?? '';
+    document.getElementById('edit-phone').value = record.phone && record.phone !== 'N/A' ? record.phone : '';
+    document.getElementById('edit-location').value = record.location && record.location !== 'N/A' ? record.location : '';
+    document.getElementById('edit-checkInDate').value = record.checkInDate || (record.checkedInAt || '').slice(0, 10);
+    document.getElementById('edit-checkInTime').value = record.checkInTime || '';
+    document.getElementById('edit-shelterId').value = record.shelterId || '';
+    document.getElementById('edit-familySize').value = record.familySize || 1;
+    document.getElementById('edit-petCount').value = record.petCount || 0;
+    document.getElementById('edit-emergencyContact').value =
+      record.emergencyContact && record.emergencyContact !== 'N/A' ? record.emergencyContact : '';
+    document.getElementById('edit-specialNeeds').value = record.specialNeeds || '';
+    document.getElementById('edit-record-modal').classList.remove('hidden');
+  }
+});
+
+document.getElementById('close-edit-modal').addEventListener('click', () => {
+  document.getElementById('edit-record-modal').classList.add('hidden');
+});
+
+document.getElementById('edit-record-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const id = fd.get('id');
+  try {
+    await api(`/api/residents/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({
+        fullName: fd.get('fullName'),
+        age: fd.get('age'),
+        phone: fd.get('phone'),
+        location: fd.get('location'),
+        checkInDate: fd.get('checkInDate'),
+        checkInTime: fd.get('checkInTime'),
+        shelterId: fd.get('shelterId'),
+        familySize: Number(fd.get('familySize') || 1),
+        petCount: Number(fd.get('petCount') || 0),
+        emergencyContact: fd.get('emergencyContact'),
+        specialNeeds: fd.get('specialNeeds')
+      })
+    });
+    document.getElementById('edit-record-modal').classList.add('hidden');
+    await refresh();
+    showToast('Record updated.');
+  } catch (err) {
+    showToast(err.message, true);
   }
 });
 

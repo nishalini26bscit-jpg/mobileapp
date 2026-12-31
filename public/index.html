@@ -244,6 +244,60 @@
     </div>
   </div>
 
+  <div id="edit-record-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="modal-sheet">
+      <div class="card-top">
+        <h2 id="edit-modal-title">Edit Record</h2>
+        <button type="button" class="btn-ghost" id="close-edit-modal">Close</button>
+      </div>
+      <form id="edit-record-form" class="stack-form">
+        <input type="hidden" name="id" id="edit-record-id" />
+        <label class="field-label">Name
+          <input type="text" name="fullName" id="edit-fullName" required />
+        </label>
+        <div class="row-2">
+          <label class="field-label">Age
+            <input type="number" name="age" id="edit-age" min="0" max="120" />
+          </label>
+          <label class="field-label">Phone
+            <input type="tel" name="phone" id="edit-phone" />
+          </label>
+        </div>
+        <label class="field-label">Location
+          <input type="text" name="location" id="edit-location" />
+        </label>
+        <div class="row-2">
+          <label class="field-label">Check-In Date
+            <input type="date" name="checkInDate" id="edit-checkInDate" />
+          </label>
+          <label class="field-label">Check-In Time
+            <input type="time" name="checkInTime" id="edit-checkInTime" />
+          </label>
+        </div>
+        <div class="row-2">
+          <label class="field-label">Shelter
+            <select name="shelterId" id="edit-shelterId" required></select>
+          </label>
+          <label class="field-label">Party Size
+            <input type="number" name="familySize" id="edit-familySize" min="1" required />
+          </label>
+        </div>
+        <div class="row-2">
+          <label class="field-label">Pets
+            <input type="number" name="petCount" id="edit-petCount" min="0" />
+          </label>
+          <label class="field-label">Emergency Contact
+            <input type="text" name="emergencyContact" id="edit-emergencyContact" />
+          </label>
+        </div>
+        <label class="field-label">Medical / Special Needs
+          <input type="text" name="specialNeeds" id="edit-specialNeeds" />
+        </label>
+        <button type="submit" class="btn-primary">Save Changes</button>
+      </form>
+    </div>
+  </div>
+
   <script src="/app.js"></script>
 </body>
 </html>
