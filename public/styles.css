@@ -331,3 +331,75 @@ body {
   color: var(--danger);
   border: 1px solid rgba(239, 68, 68, 0.4);
 }
+
+.brand-logo-img {
+  width: 36px;
+  height: 36px;
+  display: block;
+}
+
+.welcome-frame {
+  padding-bottom: 0;
+  justify-content: center;
+}
+
+.welcome-screen {
+  padding: 36px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.welcome-logo {
+  width: 104px;
+  height: 104px;
+  margin-bottom: 18px;
+}
+
+.welcome-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.welcome-title {
+  margin: 0;
+  font-size: 2rem;
+  letter-spacing: -0.02em;
+}
+
+.welcome-desc {
+  margin: 10px 0 22px;
+  font-size: 0.94rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.welcome-highlights {
+  width: 100%;
+  display: grid;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.highlight-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.welcome-cta {
+  width: 100%;
+  text-decoration: none;
+  text-align: center;
+  font-size: 1rem;
+  padding: 13px;
+}
+

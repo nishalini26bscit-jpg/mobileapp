@@ -35,7 +35,17 @@ test('ShelterLog mobile API and PWA shell', async (t) => {
 
   const home = await fetch(`${ctx.baseUrl}/`);
   assert.equal(home.status, 200);
-  assert.match(await home.text(), /ShelterLog/);
+  const homeHtml = await home.text();
+  assert.match(homeHtml, /ShelterLog/);
+  assert.match(homeHtml, /logo\.svg/);
+
+  const logo = await fetch(`${ctx.baseUrl}/logo.svg`);
+  assert.equal(logo.status, 200);
+  assert.match(logo.headers.get('content-type'), /image\/svg\+xml/);
+
+  const appPage = await fetch(`${ctx.baseUrl}/app`);
+  assert.equal(appPage.status, 200);
+  assert.match(await appPage.text(), /Active Evacuees/);
 
   const shelterRes = await fetch(`${ctx.baseUrl}/api/shelters`, {
     method: 'POST',
