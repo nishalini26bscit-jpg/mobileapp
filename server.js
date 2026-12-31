@@ -1,9 +1,11 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const store = require('./src/store');
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
+const SESSION_COOKIE = 'shelterlog_session';
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -14,9 +16,24 @@ const MIME_TYPES = {
   '.svg': 'image/svg+xml'
 };
 
-function sendJson(res, statusCode, payload) {
-  res.writeHead(statusCode, { 'Content-Type': 'application/json; charset=utf-8' });
+function sendJson(res, statusCode, payload, extraHeaders = {}) {
+  res.writeHead(statusCode, {
+    'Content-Type': 'application/json; charset=utf-8',
+    ...extraHeaders
+  });
   res.end(JSON.stringify(payload));
+}
+
+function parseCookies(req) {
+  const header = req.headers.cookie || '';
+  const cookies = {};
+  for (const part of header.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx > 0) {
+      cookies[part.slice(0, idx).trim()] = decodeURIComponent(part.slice(idx + 1).trim());
+    }
+  }
+  return cookies;
 }
 
 function readBody(req) {
@@ -44,6 +61,8 @@ function serveStatic(reqPath, res) {
   let safePath = reqPath;
   if (reqPath === '/' || reqPath === '/welcome') {
     safePath = '/welcome.html';
+  } else if (reqPath === '/login') {
+    safePath = '/login.html';
   } else if (reqPath === '/app') {
     safePath = '/index.html';
   }
@@ -62,6 +81,13 @@ function serveStatic(reqPath, res) {
 }
 
 function createServer(dataFile = store.DEFAULT_DATA_FILE) {
+  const sessions = new Map();
+
+  function getSessionUser(req) {
+    const token = parseCookies(req)[SESSION_COOKIE];
+    return token ? sessions.get(token) || null : null;
+  }
+
   return http.createServer(async (req, res) => {
     const reqUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     const pathname = reqUrl.pathname;
@@ -69,6 +95,43 @@ function createServer(dataFile = store.DEFAULT_DATA_FILE) {
     try {
       if (pathname === '/api/health' && req.method === 'GET') {
         return sendJson(res, 200, { ok: true, service: 'shelterlog-mobile' });
+      }
+      if (pathname === '/api/auth/me' && req.method === 'GET') {
+        const user = getSessionUser(req);
+        if (!user) return sendJson(res, 401, { error: 'Not authenticated' });
+        return sendJson(res, 200, { user });
+      }
+      if (pathname === '/api/auth/login' && req.method === 'POST') {
+        const user = store.authenticateUser(await readBody(req), dataFile);
+        const token = crypto.randomBytes(24).toString('hex');
+        sessions.set(token, user);
+        return sendJson(
+          res,
+          200,
+          { user },
+          { 'Set-Cookie': `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax` }
+        );
+      }
+      if (pathname === '/api/auth/register' && req.method === 'POST') {
+        const user = store.registerUser(await readBody(req), dataFile);
+        const token = crypto.randomBytes(24).toString('hex');
+        sessions.set(token, user);
+        return sendJson(
+          res,
+          201,
+          { user },
+          { 'Set-Cookie': `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax` }
+        );
+      }
+      if (pathname === '/api/auth/logout' && req.method === 'POST') {
+        const token = parseCookies(req)[SESSION_COOKIE];
+        if (token) sessions.delete(token);
+        return sendJson(
+          res,
+          200,
+          { ok: true },
+          { 'Set-Cookie': `${SESSION_COOKIE}=; Path=/; HttpOnly; Max-Age=0; SameSite=Lax` }
+        );
       }
       if (pathname === '/api/dashboard' && req.method === 'GET') {
         return sendJson(res, 200, store.getDashboardSummary(dataFile));

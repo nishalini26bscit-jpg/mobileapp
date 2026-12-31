@@ -98,8 +98,31 @@ function createSeedData() {
         minThreshold: 12,
         updatedAt: now
       }
+    ],
+    users: [
+      {
+        id: 'usr-admin',
+        name: 'Shift Coordinator',
+        email: 'coordinator@shelterlog.org',
+        passwordHash: hashPassword('shelter123'),
+        createdAt: now
+      }
     ]
   };
+}
+
+function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
+  const derived = crypto.scryptSync(String(password), salt, 64).toString('hex');
+  return `${salt}:${derived}`;
+}
+
+function verifyPassword(password, storedHash) {
+  const [salt, keyHex] = String(storedHash || '').split(':');
+  if (!salt || !keyHex) return false;
+  const derived = crypto.scryptSync(String(password), salt, 64);
+  const keyBuf = Buffer.from(keyHex, 'hex');
+  if (derived.length !== keyBuf.length) return false;
+  return crypto.timingSafeEqual(derived, keyBuf);
 }
 
 function ensureDataFile(dataFile = DEFAULT_DATA_FILE) {
@@ -114,7 +137,19 @@ function ensureDataFile(dataFile = DEFAULT_DATA_FILE) {
 
 function readData(dataFile = DEFAULT_DATA_FILE) {
   ensureDataFile(dataFile);
-  return JSON.parse(fs.readFileSync(dataFile, 'utf8'));
+  const parsed = JSON.parse(fs.readFileSync(dataFile, 'utf8'));
+  if (!Array.isArray(parsed.users) || parsed.users.length === 0) {
+    parsed.users = [
+      {
+        id: 'usr-admin',
+        name: 'Shift Coordinator',
+        email: 'coordinator@shelterlog.org',
+        passwordHash: hashPassword('shelter123'),
+        createdAt: new Date().toISOString()
+      }
+    ];
+  }
+  return parsed;
 }
 
 function writeData(data, dataFile = DEFAULT_DATA_FILE) {
@@ -323,6 +358,56 @@ function upsertSupply(payload, dataFile = DEFAULT_DATA_FILE) {
   return supply;
 }
 
+function registerUser(payload, dataFile = DEFAULT_DATA_FILE) {
+  const name = String(payload.name || '').trim() || 'Coordinator';
+  const email = String(payload.email || '').trim().toLowerCase();
+  const password = String(payload.password || '');
+
+  if (!email || !email.includes('@') || password.length < 6) {
+    const err = new Error('Valid email and password (at least 6 characters) are required.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const data = readData(dataFile);
+  if (data.users.some((u) => u.email === email)) {
+    const err = new Error('An account with this email already exists.');
+    err.statusCode = 409;
+    throw err;
+  }
+
+  const user = {
+    id: generateId('usr'),
+    name,
+    email,
+    passwordHash: hashPassword(password),
+    createdAt: new Date().toISOString()
+  };
+  data.users.push(user);
+  writeData(data, dataFile);
+  return { id: user.id, name: user.name, email: user.email };
+}
+
+function authenticateUser(payload, dataFile = DEFAULT_DATA_FILE) {
+  const email = String(payload.email || '').trim().toLowerCase();
+  const password = String(payload.password || '');
+
+  if (!email || !password) {
+    const err = new Error('Email and password are required.');
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const data = readData(dataFile);
+  const user = data.users.find((u) => u.email === email);
+  if (!user || !verifyPassword(password, user.passwordHash)) {
+    const err = new Error('Invalid email or password.');
+    err.statusCode = 401;
+    throw err;
+  }
+  return { id: user.id, name: user.name, email: user.email };
+}
+
 module.exports = {
   DEFAULT_DATA_FILE,
   getDashboardSummary,
@@ -330,5 +415,7 @@ module.exports = {
   updateShelter,
   checkInResident,
   checkOutResident,
-  upsertSupply
+  upsertSupply,
+  registerUser,
+  authenticateUser
 };
