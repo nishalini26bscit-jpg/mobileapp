@@ -63,6 +63,8 @@ function serveStatic(reqPath, res) {
     safePath = '/welcome.html';
   } else if (reqPath === '/login') {
     safePath = '/login.html';
+  } else if (reqPath === '/register') {
+    safePath = '/register.html';
   } else if (reqPath === '/app') {
     safePath = '/index.html';
   }
