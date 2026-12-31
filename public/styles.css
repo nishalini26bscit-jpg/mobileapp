@@ -583,5 +583,27 @@ body {
   color: var(--muted);
 }
 
+.shelter-id-pill {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 0.7rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--accent);
+}
+
+.occupancy-box {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: #070b14;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 10px;
+  margin: 6px 0 8px;
+  font-size: 0.78rem;
+  color: var(--text);
+}
+
 
 

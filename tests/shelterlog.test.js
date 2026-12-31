@@ -142,7 +142,9 @@ test('ShelterLog shelter details endpoint returns occupancy and residents', asyn
   assert.equal(detailRes.status, 200);
   const detail = await detailRes.json();
   assert.equal(detail.shelter.id, 'sh-central');
+  assert.equal(detail.shelter.name, 'Central Community Hall');
   assert.equal(detail.shelter.availableBeds, detail.shelter.capacity - detail.shelter.occupied);
+  assert.equal(typeof detail.shelter.occupancyPercent, 'number');
   assert.ok(Array.isArray(detail.activeResidents));
   assert.ok(Array.isArray(detail.supplies));
 });

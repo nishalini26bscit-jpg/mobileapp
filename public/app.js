@@ -43,27 +43,38 @@ function renderSheltersList() {
   const filtered = state.shelters.filter((s) => {
     if (state.shelterFilter !== 'all' && s.status !== state.shelterFilter) return false;
     if (!q) return true;
-    return s.name.toLowerCase().includes(q) || s.location.toLowerCase().includes(q);
+    return (
+      s.name.toLowerCase().includes(q) ||
+      s.id.toLowerCase().includes(q) ||
+      s.location.toLowerCase().includes(q)
+    );
   });
 
   document.getElementById('shelter-list').innerHTML = filtered.length
     ? filtered
         .map((s) => {
-          const pct = s.capacity > 0 ? Math.min(100, Math.round((s.occupied / s.capacity) * 100)) : 0;
+          const pct = s.occupancyPercent ?? (s.capacity > 0 ? Math.min(100, Math.round((s.occupied / s.capacity) * 100)) : 0);
           const fill = pct >= 100 ? 'full' : pct >= 80 ? 'high' : '';
           const next = s.status === 'standby' ? 'open' : 'standby';
-          const available = Math.max(0, s.capacity - s.occupied);
+          const available = s.availableBeds ?? Math.max(0, s.capacity - s.occupied);
           return `
             <article class="card">
               <div class="card-top">
-                <h3>${esc(s.name)}</h3>
+                <div>
+                  <h3>${esc(s.name)}</h3>
+                  <span class="shelter-id-pill">ID: ${esc(s.id)}</span>
+                </div>
                 <span class="badge badge-${esc(s.status)}">${esc(s.status)}</span>
               </div>
               <p class="meta">${esc(s.location)} &bull; ${esc(s.contact)}</p>
+              <div class="occupancy-box">
+                <span><strong>Occupied:</strong> ${s.occupied} / ${s.capacity}</span>
+                <span><strong>Available:</strong> ${available} beds</span>
+                <span><strong>Load:</strong> ${pct}%</span>
+              </div>
               <div class="tag-row">
                 ${s.medicalStation ? '<span class="tag-pill">Medical Station</span>' : ''}
                 ${s.petFriendly ? '<span class="tag-pill">Pet Friendly</span>' : ''}
-                <span class="tag-pill">${available} beds free</span>
               </div>
               <div class="progress-track"><div class="progress-fill ${fill}" style="width:${pct}%"></div></div>
               <div class="card-foot">
@@ -99,7 +110,10 @@ function renderAll(data) {
   renderSheltersList();
 
   const options = state.shelters
-    .map((s) => `<option value="${esc(s.id)}">${esc(s.name)} (${s.occupied}/${s.capacity})</option>`)
+    .map((s) => {
+      const free = s.availableBeds ?? Math.max(0, s.capacity - s.occupied);
+      return `<option value="${esc(s.id)}">${esc(s.name)} [${esc(s.id)}] — ${s.occupied}/${s.capacity} (${free} free)</option>`;
+    })
     .join('');
   document.getElementById('resident-shelter-select').innerHTML = options;
   document.getElementById('supply-shelter-select').innerHTML = options;
@@ -283,10 +297,14 @@ document.addEventListener('click', async (e) => {
       const s = detail.shelter;
       document.getElementById('modal-shelter-name').textContent = s.name;
       document.getElementById('modal-shelter-body').innerHTML = `
-        <div class="meta">${esc(s.location)} &bull; Contact: ${esc(s.contact)}</div>
+        <div class="meta">Shelter ID: <code>${esc(s.id)}</code> &bull; ${esc(s.location)} &bull; Contact: ${esc(s.contact)}</div>
+        <div class="occupancy-box">
+          <span><strong>Occupied:</strong> ${s.occupied} / ${s.capacity}</span>
+          <span><strong>Available:</strong> ${s.availableBeds} beds</span>
+          <span><strong>Load:</strong> ${s.occupancyPercent ?? 0}%</span>
+        </div>
         <div class="tag-row">
           <span class="badge badge-${esc(s.status)}">${esc(s.status)}</span>
-          <span class="tag-pill">${s.occupied}/${s.capacity} occupied (${s.availableBeds} free)</span>
           ${s.medicalStation ? '<span class="tag-pill">Medical Station</span>' : ''}
           ${s.petFriendly ? '<span class="tag-pill">Pet Friendly</span>' : ''}
         </div>
