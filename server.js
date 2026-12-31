@@ -159,6 +159,7 @@ function createServer(dataFile = store.DEFAULT_DATA_FILE) {
         const filters = {
           status: reqUrl.searchParams.get('status') || 'all',
           shelterId: reqUrl.searchParams.get('shelterId') || '',
+          date: reqUrl.searchParams.get('date') || '',
           q: reqUrl.searchParams.get('q') || ''
         };
         return sendJson(res, 200, store.getCheckInHistory(filters, dataFile));

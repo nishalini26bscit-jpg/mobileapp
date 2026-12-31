@@ -562,6 +562,7 @@ function getCheckInHistory(filters = {}, dataFile = DEFAULT_DATA_FILE) {
   const data = readData(dataFile);
   const shelterMap = Object.fromEntries(data.shelters.map((s) => [s.id, s.name]));
   const statusFilter = filters.status || 'all';
+  const dateFilter = String(filters.date || '').trim();
   const q = String(filters.q || '').trim().toLowerCase();
 
   return data.residents
@@ -573,6 +574,10 @@ function getCheckInHistory(filters = {}, dataFile = DEFAULT_DATA_FILE) {
     .filter((r) => {
       if (statusFilter !== 'all' && r.status !== statusFilter) return false;
       if (filters.shelterId && r.shelterId !== filters.shelterId) return false;
+      if (dateFilter) {
+        const recordDate = String(r.checkInDate || (r.checkedInAt || '').slice(0, 10));
+        if (recordDate !== dateFilter) return false;
+      }
       if (q) {
         const hay = [r.fullName, r.id, r.location, r.shelterName, r.shelterId]
           .map((v) => String(v || '').toLowerCase())
