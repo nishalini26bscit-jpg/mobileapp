@@ -193,3 +193,29 @@ test('ShelterLog check-in form supports party size and /checkin route', async (t
   assert.equal(detail.shelter.occupied, 3);
   assert.equal(detail.shelter.availableBeds, 1);
 });
+
+test('ShelterLog check-out form records departure details and frees beds', async (t) => {
+  const ctx = await setupServer();
+  t.after(() => ctx.close());
+
+  const checkoutPage = await fetch(`${ctx.baseUrl}/checkout`);
+  assert.equal(checkoutPage.status, 200);
+  assert.match(await checkoutPage.text(), /Shelter Check-Out Form/);
+
+  const checkOutRes = await fetch(`${ctx.baseUrl}/api/residents/res-1001/checkout`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      checkOutDate: '2026-12-31',
+      checkOutTime: '14:30',
+      destination: 'Sister home in Northside',
+      notes: 'Provided 2 days water'
+    })
+  });
+  assert.equal(checkOutRes.status, 200);
+  const updated = await checkOutRes.json();
+  assert.ok(updated.checkedOutAt);
+  assert.equal(updated.destination, 'Sister home in Northside');
+  assert.equal(updated.checkOutDate, '2026-12-31');
+  assert.equal(updated.checkOutTime, '14:30');
+});

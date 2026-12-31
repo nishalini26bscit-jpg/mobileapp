@@ -591,6 +591,10 @@ body {
   color: var(--accent);
 }
 
+.bottom-nav-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
 .occupancy-box {
   display: flex;
   justify-content: space-between;

@@ -119,6 +119,34 @@ function renderAll(data) {
   document.getElementById('supply-shelter-select').innerHTML = options;
 
   const activeResidents = state.residents.filter((r) => !r.checkedOutAt);
+  const checkedOutResidents = state.residents.filter((r) => Boolean(r.checkedOutAt));
+
+  document.getElementById('checkout-resident-select').innerHTML = activeResidents.length
+    ? activeResidents
+        .map(
+          (r) =>
+            `<option value="${esc(r.id)}">${esc(r.fullName)} — ${esc(shelterName(r.shelterId))} (${r.familySize || 1} bed(s))</option>`
+        )
+        .join('')
+    : '<option value="">No active evacuees</option>';
+
+  document.getElementById('checkout-history-list').innerHTML = checkedOutResidents.length
+    ? checkedOutResidents
+        .map(
+          (r) => `
+        <article class="card">
+          <div class="card-top">
+            <h3>${esc(r.fullName)}</h3>
+            <span class="badge badge-standby">Checked Out</span>
+          </div>
+          <p class="meta">${esc(shelterName(r.shelterId))} &bull; ${esc(r.checkOutDate || '')} ${esc(r.checkOutTime || '')}</p>
+          <p class="meta">Destination: ${esc(r.destination || 'Returned home')}${r.checkOutNotes ? ` &bull; ${esc(r.checkOutNotes)}` : ''}</p>
+        </article>
+      `
+        )
+        .join('')
+    : '<div class="card"><p class="meta">No check-outs recorded yet.</p></div>';
+
   document.getElementById('resident-list').innerHTML = activeResidents.length
     ? activeResidents
         .map(
@@ -208,7 +236,47 @@ function setDefaultCheckInDateTime() {
   }
 }
 
+function setDefaultCheckOutDateTime() {
+  const now = new Date();
+  const dateEl = document.getElementById('checkout-date');
+  const timeEl = document.getElementById('checkout-time');
+  if (dateEl && !dateEl.value) {
+    dateEl.value = now.toISOString().slice(0, 10);
+  }
+  if (timeEl && !timeEl.value) {
+    timeEl.value = now.toTimeString().slice(0, 5);
+  }
+}
+
 setDefaultCheckInDateTime();
+setDefaultCheckOutDateTime();
+
+document.getElementById('checkout-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const residentId = fd.get('residentId');
+  if (!residentId) {
+    showToast('No active evacuee selected.', true);
+    return;
+  }
+  try {
+    await api(`/api/residents/${residentId}/checkout`, {
+      method: 'POST',
+      body: JSON.stringify({
+        checkOutDate: fd.get('checkOutDate'),
+        checkOutTime: fd.get('checkOutTime'),
+        destination: fd.get('destination'),
+        notes: fd.get('notes')
+      })
+    });
+    e.target.reset();
+    setDefaultCheckOutDateTime();
+    await refresh();
+    showToast('Evacuee checked out.');
+  } catch (err) {
+    showToast(err.message, true);
+  }
+});
 
 document.getElementById('resident-form').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -231,7 +299,47 @@ document.getElementById('resident-form').addEventListener('submit', async (e) =>
       })
     });
     e.target.reset();
-    setDefaultCheckInDateTime();
+    function setDefaultCheckOutDateTime() {
+  const now = new Date();
+  const dateEl = document.getElementById('checkout-date');
+  const timeEl = document.getElementById('checkout-time');
+  if (dateEl && !dateEl.value) {
+    dateEl.value = now.toISOString().slice(0, 10);
+  }
+  if (timeEl && !timeEl.value) {
+    timeEl.value = now.toTimeString().slice(0, 5);
+  }
+}
+
+setDefaultCheckInDateTime();
+setDefaultCheckOutDateTime();
+
+document.getElementById('checkout-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const residentId = fd.get('residentId');
+  if (!residentId) {
+    showToast('No active evacuee selected.', true);
+    return;
+  }
+  try {
+    await api(`/api/residents/${residentId}/checkout`, {
+      method: 'POST',
+      body: JSON.stringify({
+        checkOutDate: fd.get('checkOutDate'),
+        checkOutTime: fd.get('checkOutTime'),
+        destination: fd.get('destination'),
+        notes: fd.get('notes')
+      })
+    });
+    e.target.reset();
+    setDefaultCheckOutDateTime();
+    await refresh();
+    showToast('Evacuee checked out.');
+  } catch (err) {
+    showToast(err.message, true);
+  }
+});
     await refresh();
     showToast('Evacuee checked in.');
   } catch (err) {
@@ -357,6 +465,11 @@ if (window.location.pathname === '/checkin') {
   document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
   document.querySelector('.nav-btn[data-view="intake"]').classList.add('active');
   document.getElementById('view-intake').classList.add('active');
+} else if (window.location.pathname === '/checkout') {
+  document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+  document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+  document.querySelector('.nav-btn[data-view="checkout"]').classList.add('active');
+  document.getElementById('view-checkout').classList.add('active');
 }
 
 document.getElementById('close-shelter-modal').addEventListener('click', () => {

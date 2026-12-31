@@ -173,11 +173,43 @@
         </div>
         <div id="supply-list" class="card-stack"></div>
       </section>
+
+      <section id="view-checkout" class="view">
+        <div class="card">
+          <h2>Shelter Check-Out Form</h2>
+          <form id="checkout-form" class="stack-form">
+            <label class="field-label">Select Active Evacuee
+              <select name="residentId" id="checkout-resident-select" required></select>
+            </label>
+            <div class="row-2">
+              <label class="field-label">Check-Out Date
+                <input type="date" name="checkOutDate" id="checkout-date" required />
+              </label>
+              <label class="field-label">Check-Out Time
+                <input type="time" name="checkOutTime" id="checkout-time" required />
+              </label>
+            </div>
+            <label class="field-label">Destination / Forward Address
+              <input type="text" name="destination" required placeholder="e.g. Returned home / Family residence" />
+            </label>
+            <label class="field-label">Departure Notes
+              <input type="text" name="notes" placeholder="Transport, supplies provided, condition..." />
+            </label>
+            <button type="submit" class="btn-primary">Complete Check-Out</button>
+          </form>
+        </div>
+
+        <div class="section-head">
+          <h2>Recent Check-Outs</h2>
+        </div>
+        <div id="checkout-history-list" class="card-stack"></div>
+      </section>
     </main>
 
-    <nav class="bottom-nav" role="tablist" aria-label="Primary Navigation">
+    <nav class="bottom-nav bottom-nav-4" role="tablist" aria-label="Primary Navigation">
       <button class="nav-btn active" data-view="shelters" role="tab" aria-selected="true">Home</button>
       <button class="nav-btn" data-view="intake" role="tab" aria-selected="false">Check-In</button>
+      <button class="nav-btn" data-view="checkout" role="tab" aria-selected="false">Check-Out</button>
       <button class="nav-btn" data-view="supplies" role="tab" aria-selected="false">Supplies</button>
     </nav>
   </div>
