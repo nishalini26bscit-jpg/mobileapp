@@ -138,6 +138,9 @@ function createServer(dataFile = store.DEFAULT_DATA_FILE) {
       if (pathname === '/api/dashboard' && req.method === 'GET') {
         return sendJson(res, 200, store.getDashboardSummary(dataFile));
       }
+      if (pathname === '/api/availability' && req.method === 'GET') {
+        return sendJson(res, 200, store.getAvailabilitySummary(dataFile));
+      }
       if (pathname === '/api/shelters' && req.method === 'GET') {
         const q = reqUrl.searchParams.get('q') || '';
         return sendJson(res, 200, store.searchShelters(q, dataFile));

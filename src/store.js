@@ -195,6 +195,7 @@ function getDashboardSummary(dataFile = DEFAULT_DATA_FILE) {
   const shelters = data.shelters.map(enrichShelter);
   const totalCapacity = shelters.reduce((sum, s) => sum + s.capacity, 0);
   const totalOccupied = shelters.reduce((sum, s) => sum + s.occupied, 0);
+  const availableSpaces = Math.max(0, totalCapacity - totalOccupied);
   const openShelters = shelters.filter((s) => s.status === 'open').length;
   const activeResidents = data.residents.filter((r) => !r.checkedOutAt).length;
   const lowStockSupplies = data.supplies.filter((item) => item.quantity <= item.minThreshold).length;
@@ -205,12 +206,32 @@ function getDashboardSummary(dataFile = DEFAULT_DATA_FILE) {
       openShelters,
       totalCapacity,
       totalOccupied,
+      checkedInPeople: totalOccupied,
+      availableSpaces,
       activeResidents,
       lowStockSupplies
     },
     shelters,
     residents: data.residents,
     supplies: data.supplies
+  };
+}
+
+function getAvailabilitySummary(dataFile = DEFAULT_DATA_FILE) {
+  const summary = getDashboardSummary(dataFile);
+  return {
+    checkedInPeople: summary.metrics.checkedInPeople,
+    availableSpaces: summary.metrics.availableSpaces,
+    totalCapacity: summary.metrics.totalCapacity,
+    shelters: summary.shelters.map((s) => ({
+      id: s.id,
+      name: s.name,
+      status: s.status,
+      checkedInPeople: s.occupied,
+      availableSpaces: s.availableBeds,
+      capacity: s.capacity,
+      occupancyPercent: s.occupancyPercent
+    }))
   };
 }
 
@@ -629,5 +650,6 @@ module.exports = {
   getCheckInHistory,
   updateResident,
   deleteResident,
-  searchShelters
+  searchShelters,
+  getAvailabilitySummary
 };
