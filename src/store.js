@@ -309,16 +309,35 @@ function checkInResident(payload, dataFile = DEFAULT_DATA_FILE) {
     throw err;
   }
 
+  const nowIso = new Date().toISOString();
+  const parsedAge = payload.age !== undefined && payload.age !== '' ? Number(payload.age) : null;
+  const age = parsedAge !== null && Number.isFinite(parsedAge) && parsedAge >= 0 ? Math.floor(parsedAge) : null;
+  const derivedGroup =
+    payload.ageGroup && ['adult', 'child', 'senior'].includes(payload.ageGroup)
+      ? payload.ageGroup
+      : age !== null
+        ? age < 18
+          ? 'child'
+          : age >= 65
+            ? 'senior'
+            : 'adult'
+        : 'adult';
+
   const resident = {
     id: generateId('res'),
     fullName,
-    ageGroup,
+    age,
+    ageGroup: derivedGroup,
+    phone: String(payload.phone || 'N/A').trim() || 'N/A',
+    location: String(payload.location || 'N/A').trim() || 'N/A',
+    checkInDate: String(payload.checkInDate || nowIso.slice(0, 10)).trim(),
+    checkInTime: String(payload.checkInTime || nowIso.slice(11, 16)).trim(),
     familySize: party,
     petCount: Number.isFinite(petCount) && petCount > 0 ? Math.floor(petCount) : 0,
     shelterId,
     specialNeeds: String(payload.specialNeeds || 'None').trim() || 'None',
-    emergencyContact: String(payload.emergencyContact || 'N/A').trim() || 'N/A',
-    checkedInAt: new Date().toISOString(),
+    emergencyContact: String(payload.emergencyContact || payload.phone || 'N/A').trim() || 'N/A',
+    checkedInAt: nowIso,
     checkedOutAt: null
   };
   data.residents.unshift(resident);
