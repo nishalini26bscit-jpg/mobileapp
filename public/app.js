@@ -3,6 +3,8 @@ const state = {
   residents: [],
   supplies: [],
   history: [],
+  emergencyItems: [],
+  kitFilter: 'all',
   shelterFilter: 'all',
   shelterQuery: '',
   residentQuery: '',
@@ -286,11 +288,45 @@ function renderHistoryList() {
     : '<div class="card"><p class="meta">No saved check-in records match your filter.</p></div>';
 }
 
+function renderEmergencyItems() {
+  const items = state.emergencyItems.filter(
+    (i) => state.kitFilter === 'all' || i.category === state.kitFilter
+  );
+  document.getElementById('emergency-items-list').innerHTML = items.length
+    ? items
+        .map(
+          (i) => `
+        <article class="card">
+          <div class="card-top">
+            <h3>${esc(i.title)}</h3>
+            <span class="badge badge-open">${esc(i.category)}</span>
+          </div>
+          <p class="meta">${esc(i.recommended)}</p>
+          ${
+            i.shelterStock && i.shelterStock.length
+              ? `<div class="tag-row">${i.shelterStock
+                  .map((s) => `<span class="tag-pill">${esc(s.item)}: ${s.quantity} ${esc(s.unit)}</span>`)
+                  .join('')}</div>`
+              : '<p class="meta">Personal carry-on item</p>'
+          }
+        </article>
+      `
+        )
+        .join('')
+    : '<div class="card"><p class="meta">No emergency items in this category.</p></div>';
+}
+
 async function refresh() {
-  const [dashboard, history] = await Promise.all([api('/api/dashboard'), api('/api/history')]);
+  const [dashboard, history, emergency] = await Promise.all([
+    api('/api/dashboard'),
+    api('/api/history'),
+    api('/api/emergency-items')
+  ]);
   state.history = history;
+  state.emergencyItems = emergency.items || [];
   renderAll(dashboard);
   renderHistoryList();
+  renderEmergencyItems();
 }
 
 document.querySelectorAll('.nav-btn').forEach((btn) => {
@@ -679,6 +715,15 @@ document.querySelectorAll('[data-history-filter]').forEach((chip) => {
     document.querySelectorAll('[data-history-filter]').forEach((c) => c.classList.remove('active'));
     chip.classList.add('active');
     renderHistoryList();
+  });
+});
+
+document.querySelectorAll('[data-kit-filter]').forEach((chip) => {
+  chip.addEventListener('click', () => {
+    state.kitFilter = chip.dataset.kitFilter;
+    document.querySelectorAll('[data-kit-filter]').forEach((c) => c.classList.remove('active'));
+    chip.classList.add('active');
+    renderEmergencyItems();
   });
 });
 

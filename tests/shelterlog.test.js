@@ -416,3 +416,16 @@ test('ShelterLog safety checklist toggles completion and persists', async (t) =>
   assert.equal(toggled.completionPercent, 20);
   assert.equal(toggled.items.find((i) => i.id === 'chk-1').completed, true);
 });
+
+test('ShelterLog emergency items endpoint lists food, water, medicines, and documents', async (t) => {
+  const ctx = await setupServer();
+  t.after(() => ctx.close());
+
+  const allItems = await (await fetch(`${ctx.baseUrl}/api/emergency-items`)).json();
+  assert.deepEqual(allItems.categories, ['food', 'water', 'medicines', 'documents']);
+  assert.equal(allItems.items.length, 4);
+
+  const docsOnly = await (await fetch(`${ctx.baseUrl}/api/emergency-items?category=documents`)).json();
+  assert.equal(docsOnly.items.length, 1);
+  assert.equal(docsOnly.items[0].title, 'Essential Documents');
+});
