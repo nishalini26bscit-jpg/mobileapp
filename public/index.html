@@ -49,8 +49,25 @@
 
     <main class="screen-content">
       <section id="view-shelters" class="view active">
+        <div class="card home-banner">
+          <div>
+            <span class="banner-eyebrow" id="coordinator-greeting">Operations Home</span>
+            <h2 class="banner-title" id="beds-available-summary">Loading availability...</h2>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <input type="search" id="shelter-search" class="search-field" placeholder="Search shelters or address..." />
+          <div class="chip-row" role="group" aria-label="Filter shelters by status">
+            <button type="button" class="chip active" data-shelter-filter="all">All</button>
+            <button type="button" class="chip" data-shelter-filter="open">Open</button>
+            <button type="button" class="chip" data-shelter-filter="full">Full</button>
+            <button type="button" class="chip" data-shelter-filter="standby">Standby</button>
+          </div>
+        </div>
+
         <div class="section-head">
-          <h2>Shelters</h2>
+          <h2>Shelter Directory</h2>
         </div>
         <div id="shelter-list" class="card-stack"></div>
 
@@ -129,10 +146,20 @@
     </main>
 
     <nav class="bottom-nav" role="tablist" aria-label="Primary Navigation">
-      <button class="nav-btn active" data-view="shelters" role="tab" aria-selected="true">Shelters</button>
+      <button class="nav-btn active" data-view="shelters" role="tab" aria-selected="true">Home</button>
       <button class="nav-btn" data-view="intake" role="tab" aria-selected="false">Check-In</button>
       <button class="nav-btn" data-view="supplies" role="tab" aria-selected="false">Supplies</button>
     </nav>
+  </div>
+
+  <div id="shelter-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-shelter-name">
+    <div class="modal-sheet">
+      <div class="card-top">
+        <h2 id="modal-shelter-name">Shelter Details</h2>
+        <button type="button" class="btn-ghost" id="close-shelter-modal">Close</button>
+      </div>
+      <div id="modal-shelter-body" class="modal-body"></div>
+    </div>
   </div>
 
   <script src="/app.js"></script>

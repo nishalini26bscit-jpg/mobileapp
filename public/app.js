@@ -1,7 +1,9 @@
 const state = {
   shelters: [],
   residents: [],
-  supplies: []
+  supplies: [],
+  shelterFilter: 'all',
+  shelterQuery: ''
 };
 
 function showToast(msg, isError = false) {
@@ -36,6 +38,50 @@ function shelterName(id) {
   return state.shelters.find((s) => s.id === id)?.name || id;
 }
 
+function renderSheltersList() {
+  const q = state.shelterQuery.trim().toLowerCase();
+  const filtered = state.shelters.filter((s) => {
+    if (state.shelterFilter !== 'all' && s.status !== state.shelterFilter) return false;
+    if (!q) return true;
+    return s.name.toLowerCase().includes(q) || s.location.toLowerCase().includes(q);
+  });
+
+  document.getElementById('shelter-list').innerHTML = filtered.length
+    ? filtered
+        .map((s) => {
+          const pct = s.capacity > 0 ? Math.min(100, Math.round((s.occupied / s.capacity) * 100)) : 0;
+          const fill = pct >= 100 ? 'full' : pct >= 80 ? 'high' : '';
+          const next = s.status === 'standby' ? 'open' : 'standby';
+          const available = Math.max(0, s.capacity - s.occupied);
+          return `
+            <article class="card">
+              <div class="card-top">
+                <h3>${esc(s.name)}</h3>
+                <span class="badge badge-${esc(s.status)}">${esc(s.status)}</span>
+              </div>
+              <p class="meta">${esc(s.location)} &bull; ${esc(s.contact)}</p>
+              <div class="tag-row">
+                ${s.medicalStation ? '<span class="tag-pill">Medical Station</span>' : ''}
+                ${s.petFriendly ? '<span class="tag-pill">Pet Friendly</span>' : ''}
+                <span class="tag-pill">${available} beds free</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill ${fill}" style="width:${pct}%"></div></div>
+              <div class="card-foot">
+                <span><strong>${s.occupied}</strong>/${s.capacity} beds (${pct}%)</span>
+                <div class="btn-group">
+                  <button class="btn-ghost" data-shelter-details="${esc(s.id)}">Details</button>
+                  <button class="btn-ghost" data-toggle-shelter="${esc(s.id)}" data-next="${next}">
+                    ${s.status === 'standby' ? 'Activate' : 'Standby'}
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('')
+    : '<div class="card"><p class="meta">No shelters match your filter.</p></div>';
+}
+
 function renderAll(data) {
   state.shelters = data.shelters;
   state.residents = data.residents;
@@ -46,29 +92,11 @@ function renderAll(data) {
   document.getElementById('kpi-residents').textContent = String(data.metrics.activeResidents);
   document.getElementById('kpi-low-stock').textContent = String(data.metrics.lowStockSupplies);
 
-  document.getElementById('shelter-list').innerHTML = state.shelters
-    .map((s) => {
-      const pct = s.capacity > 0 ? Math.min(100, Math.round((s.occupied / s.capacity) * 100)) : 0;
-      const fill = pct >= 100 ? 'full' : pct >= 80 ? 'high' : '';
-      const next = s.status === 'standby' ? 'open' : 'standby';
-      return `
-        <article class="card">
-          <div class="card-top">
-            <h3>${esc(s.name)}</h3>
-            <span class="badge badge-${esc(s.status)}">${esc(s.status)}</span>
-          </div>
-          <p class="meta">${esc(s.location)} &bull; ${esc(s.contact)}</p>
-          <div class="progress-track"><div class="progress-fill ${fill}" style="width:${pct}%"></div></div>
-          <div class="card-foot">
-            <span><strong>${s.occupied}</strong>/${s.capacity} beds (${pct}%)</span>
-            <button class="btn-ghost" data-toggle-shelter="${esc(s.id)}" data-next="${next}">
-              ${s.status === 'standby' ? 'Activate' : 'Standby'}
-            </button>
-          </div>
-        </article>
-      `;
-    })
-    .join('');
+  const freeBeds = Math.max(0, data.metrics.totalCapacity - data.metrics.totalOccupied);
+  document.getElementById('beds-available-summary').textContent =
+    `${freeBeds} beds available across ${data.metrics.openShelters} open shelters`;
+
+  renderSheltersList();
 
   const options = state.shelters
     .map((s) => `<option value="${esc(s.id)}">${esc(s.name)} (${s.occupied}/${s.capacity})</option>`)
@@ -223,8 +251,77 @@ document.addEventListener('click', async (e) => {
     } catch (err) {
       showToast(err.message, true);
     }
+    return;
+  }
+
+  const detailBtn = e.target.closest('[data-shelter-details]');
+  if (detailBtn) {
+    try {
+      const detail = await api(`/api/shelters/${detailBtn.dataset.shelterDetails}`);
+      const s = detail.shelter;
+      document.getElementById('modal-shelter-name').textContent = s.name;
+      document.getElementById('modal-shelter-body').innerHTML = `
+        <div class="meta">${esc(s.location)} &bull; Contact: ${esc(s.contact)}</div>
+        <div class="tag-row">
+          <span class="badge badge-${esc(s.status)}">${esc(s.status)}</span>
+          <span class="tag-pill">${s.occupied}/${s.capacity} occupied (${s.availableBeds} free)</span>
+          ${s.medicalStation ? '<span class="tag-pill">Medical Station</span>' : ''}
+          ${s.petFriendly ? '<span class="tag-pill">Pet Friendly</span>' : ''}
+        </div>
+        <div>
+          <strong>Active Evacuees (${detail.activeResidents.length})</strong>
+          <ul class="detail-list">
+            ${
+              detail.activeResidents.length
+                ? detail.activeResidents.map((r) => `<li>${esc(r.fullName)} (${esc(r.ageGroup)}) — ${esc(r.specialNeeds)}</li>`).join('')
+                : '<li>None checked in</li>'
+            }
+          </ul>
+        </div>
+        <div>
+          <strong>Supplies (${detail.supplies.length})</strong>
+          <ul class="detail-list">
+            ${
+              detail.supplies.length
+                ? detail.supplies.map((i) => `<li>${esc(i.item)}: ${i.quantity} ${esc(i.unit)}</li>`).join('')
+                : '<li>No supplies logged</li>'
+            }
+          </ul>
+        </div>
+      `;
+      document.getElementById('shelter-modal').classList.remove('hidden');
+    } catch (err) {
+      showToast(err.message, true);
+    }
   }
 });
+
+document.getElementById('close-shelter-modal').addEventListener('click', () => {
+  document.getElementById('shelter-modal').classList.add('hidden');
+});
+
+document.getElementById('shelter-search').addEventListener('input', (e) => {
+  state.shelterQuery = e.target.value;
+  renderSheltersList();
+});
+
+document.querySelectorAll('[data-shelter-filter]').forEach((chip) => {
+  chip.addEventListener('click', () => {
+    state.shelterFilter = chip.dataset.shelterFilter;
+    document.querySelectorAll('[data-shelter-filter]').forEach((c) => c.classList.remove('active'));
+    chip.classList.add('active');
+    renderSheltersList();
+  });
+});
+
+fetch('/api/auth/me')
+  .then((r) => (r.ok ? r.json() : null))
+  .then((res) => {
+    if (res && res.user) {
+      document.getElementById('coordinator-greeting').textContent = `Welcome, ${res.user.name}`;
+    }
+  })
+  .catch(() => {});
 
 document.getElementById('logout-btn').addEventListener('click', async () => {
   await fetch('/api/auth/logout', { method: 'POST' });

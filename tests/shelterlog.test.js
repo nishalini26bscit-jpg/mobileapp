@@ -133,3 +133,16 @@ test('ShelterLog registration page and user creation', async (t) => {
   });
   assert.equal(dupRes.status, 409);
 });
+
+test('ShelterLog shelter details endpoint returns occupancy and residents', async (t) => {
+  const ctx = await setupServer();
+  t.after(() => ctx.close());
+
+  const detailRes = await fetch(`${ctx.baseUrl}/api/shelters/sh-central`);
+  assert.equal(detailRes.status, 200);
+  const detail = await detailRes.json();
+  assert.equal(detail.shelter.id, 'sh-central');
+  assert.equal(detail.shelter.availableBeds, detail.shelter.capacity - detail.shelter.occupied);
+  assert.ok(Array.isArray(detail.activeResidents));
+  assert.ok(Array.isArray(detail.supplies));
+});
