@@ -10,7 +10,8 @@ const MIME_TYPES = {
   '.css': 'text/css; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
-  '.webmanifest': 'application/manifest+json; charset=utf-8'
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.svg': 'image/svg+xml'
 };
 
 function sendJson(res, statusCode, payload) {
@@ -40,7 +41,12 @@ function readBody(req) {
 }
 
 function serveStatic(reqPath, res) {
-  const safePath = reqPath === '/' ? '/index.html' : reqPath;
+  let safePath = reqPath;
+  if (reqPath === '/' || reqPath === '/welcome') {
+    safePath = '/welcome.html';
+  } else if (reqPath === '/app') {
+    safePath = '/index.html';
+  }
   const resolved = path.normalize(path.join(PUBLIC_DIR, safePath));
   if (!resolved.startsWith(PUBLIC_DIR)) {
     return sendJson(res, 403, { error: 'Forbidden' });
