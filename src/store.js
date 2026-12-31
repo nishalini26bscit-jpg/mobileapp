@@ -161,7 +161,10 @@ function recalculateOccupancy(data) {
   const counts = {};
   for (const r of data.residents) {
     if (!r.checkedOutAt) {
-      counts[r.shelterId] = (counts[r.shelterId] || 0) + 1;
+      const party = Number.isFinite(Number(r.familySize)) && Number(r.familySize) > 0
+        ? Math.floor(Number(r.familySize))
+        : 1;
+      counts[r.shelterId] = (counts[r.shelterId] || 0) + party;
     }
   }
   for (const s of data.shelters) {
@@ -272,9 +275,16 @@ function checkInResident(payload, dataFile = DEFAULT_DATA_FILE) {
   const ageGroup = ['adult', 'child', 'senior'].includes(payload.ageGroup)
     ? payload.ageGroup
     : 'adult';
+  const familySize = payload.familySize === undefined ? 1 : Number(payload.familySize);
+  const petCount = payload.petCount === undefined ? 0 : Number(payload.petCount);
 
   if (!fullName || !shelterId) {
     const err = new Error('Resident fullName and shelterId are required.');
+    err.statusCode = 400;
+    throw err;
+  }
+  if (!Number.isFinite(familySize) || familySize < 1) {
+    const err = new Error('Party size must be at least 1.');
     err.statusCode = 400;
     throw err;
   }
@@ -292,8 +302,9 @@ function checkInResident(payload, dataFile = DEFAULT_DATA_FILE) {
     err.statusCode = 409;
     throw err;
   }
-  if (shelter.occupied >= shelter.capacity) {
-    const err = new Error('Target shelter is at full capacity.');
+  const party = Math.floor(familySize);
+  if (shelter.occupied + party > shelter.capacity) {
+    const err = new Error('Target shelter does not have enough available beds.');
     err.statusCode = 409;
     throw err;
   }
@@ -302,6 +313,8 @@ function checkInResident(payload, dataFile = DEFAULT_DATA_FILE) {
     id: generateId('res'),
     fullName,
     ageGroup,
+    familySize: party,
+    petCount: Number.isFinite(petCount) && petCount > 0 ? Math.floor(petCount) : 0,
     shelterId,
     specialNeeds: String(payload.specialNeeds || 'None').trim() || 'None',
     emergencyContact: String(payload.emergencyContact || 'N/A').trim() || 'N/A',

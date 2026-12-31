@@ -65,7 +65,7 @@ function serveStatic(reqPath, res) {
     safePath = '/login.html';
   } else if (reqPath === '/register') {
     safePath = '/register.html';
-  } else if (reqPath === '/app') {
+  } else if (reqPath === '/app' || reqPath === '/checkin') {
     safePath = '/index.html';
   }
   const resolved = path.normalize(path.join(PUBLIC_DIR, safePath));
