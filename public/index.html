@@ -91,20 +91,38 @@
 
       <section id="view-intake" class="view">
         <div class="card">
-          <h2>Check-In Evacuee</h2>
+          <h2>Shelter Check-In Form</h2>
           <form id="resident-form" class="stack-form">
-            <input type="text" name="fullName" required placeholder="Full name" />
+            <label class="field-label">Head of Household / Full Name
+              <input type="text" name="fullName" required placeholder="e.g. Jordan Lee" />
+            </label>
             <div class="row-2">
-              <select name="ageGroup">
-                <option value="adult">Adult</option>
-                <option value="child">Child</option>
-                <option value="senior">Senior</option>
-              </select>
-              <select name="shelterId" id="resident-shelter-select" required></select>
+              <label class="field-label">Age Group
+                <select name="ageGroup">
+                  <option value="adult">Adult</option>
+                  <option value="child">Child</option>
+                  <option value="senior">Senior</option>
+                </select>
+              </label>
+              <label class="field-label">Party Size
+                <input type="number" name="familySize" min="1" value="1" required />
+              </label>
             </div>
-            <input type="text" name="specialNeeds" placeholder="Medical / special needs" />
-            <input type="text" name="emergencyContact" placeholder="Emergency contact" />
-            <button type="submit" class="btn-primary">Check In</button>
+            <div class="row-2">
+              <label class="field-label">Assign Shelter
+                <select name="shelterId" id="resident-shelter-select" required></select>
+              </label>
+              <label class="field-label">Pets
+                <input type="number" name="petCount" min="0" value="0" />
+              </label>
+            </div>
+            <label class="field-label">Medical / Special Needs
+              <input type="text" name="specialNeeds" placeholder="Allergies, mobility, medication..." />
+            </label>
+            <label class="field-label">Emergency Contact Phone
+              <input type="text" name="emergencyContact" placeholder="e.g. 555-0192" />
+            </label>
+            <button type="submit" class="btn-primary">Complete Check-In</button>
           </form>
         </div>
 

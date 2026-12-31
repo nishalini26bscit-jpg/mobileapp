@@ -146,3 +146,39 @@ test('ShelterLog shelter details endpoint returns occupancy and residents', asyn
   assert.ok(Array.isArray(detail.activeResidents));
   assert.ok(Array.isArray(detail.supplies));
 });
+
+test('ShelterLog check-in form supports party size and /checkin route', async (t) => {
+  const ctx = await setupServer();
+  t.after(() => ctx.close());
+
+  const checkinPage = await fetch(`${ctx.baseUrl}/checkin`);
+  assert.equal(checkinPage.status, 200);
+  assert.match(await checkinPage.text(), /Shelter Check-In Form/);
+
+  const shelterRes = await fetch(`${ctx.baseUrl}/api/shelters`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: 'Family Annex', location: '10 Oak St', capacity: 4 })
+  });
+  const shelter = await shelterRes.json();
+
+  const groupCheckIn = await fetch(`${ctx.baseUrl}/api/residents`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      fullName: 'Carlos Diaz',
+      ageGroup: 'adult',
+      familySize: 3,
+      petCount: 1,
+      shelterId: shelter.id
+    })
+  });
+  assert.equal(groupCheckIn.status, 201);
+  const resData = await groupCheckIn.json();
+  assert.equal(resData.familySize, 3);
+  assert.equal(resData.petCount, 1);
+
+  const detail = await (await fetch(`${ctx.baseUrl}/api/shelters/${shelter.id}`)).json();
+  assert.equal(detail.shelter.occupied, 3);
+  assert.equal(detail.shelter.availableBeds, 1);
+});

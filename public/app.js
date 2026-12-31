@@ -112,9 +112,9 @@ function renderAll(data) {
         <article class="card">
           <div class="card-top">
             <h3>${esc(r.fullName)}</h3>
-            <span class="badge badge-open">${esc(r.ageGroup)}</span>
+            <span class="badge badge-open">${esc(r.ageGroup)} &bull; ${r.familySize || 1} bed(s)</span>
           </div>
-          <p class="meta">${esc(shelterName(r.shelterId))} &bull; Needs: ${esc(r.specialNeeds)}</p>
+          <p class="meta">${esc(shelterName(r.shelterId))} &bull; Needs: ${esc(r.specialNeeds)}${r.petCount ? ` &bull; ${r.petCount} pet(s)` : ''}</p>
           <div class="card-foot">
             <span>ICE: ${esc(r.emergencyContact)}</span>
             <button class="btn-ghost" data-checkout="${esc(r.id)}">Check Out</button>
@@ -190,6 +190,8 @@ document.getElementById('resident-form').addEventListener('submit', async (e) =>
       body: JSON.stringify({
         fullName: fd.get('fullName'),
         ageGroup: fd.get('ageGroup'),
+        familySize: Number(fd.get('familySize') || 1),
+        petCount: Number(fd.get('petCount') || 0),
         shelterId: fd.get('shelterId'),
         specialNeeds: fd.get('specialNeeds'),
         emergencyContact: fd.get('emergencyContact')
@@ -288,13 +290,36 @@ document.addEventListener('click', async (e) => {
             }
           </ul>
         </div>
+        ${
+          s.status === 'open'
+            ? `<button type="button" class="btn-primary" data-checkin-shelter="${esc(s.id)}">Check In Here</button>`
+            : ''
+        }
       `;
       document.getElementById('shelter-modal').classList.remove('hidden');
     } catch (err) {
       showToast(err.message, true);
     }
+    return;
+  }
+
+  const checkinJump = e.target.closest('[data-checkin-shelter]');
+  if (checkinJump) {
+    document.getElementById('shelter-modal').classList.add('hidden');
+    document.getElementById('resident-shelter-select').value = checkinJump.dataset.checkinShelter;
+    document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+    document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+    document.querySelector('.nav-btn[data-view="intake"]').classList.add('active');
+    document.getElementById('view-intake').classList.add('active');
   }
 });
+
+if (window.location.pathname === '/checkin') {
+  document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+  document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+  document.querySelector('.nav-btn[data-view="intake"]').classList.add('active');
+  document.getElementById('view-intake').classList.add('active');
+}
 
 document.getElementById('close-shelter-modal').addEventListener('click', () => {
   document.getElementById('shelter-modal').classList.add('hidden');
