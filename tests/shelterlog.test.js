@@ -290,3 +290,24 @@ test('ShelterLog delete record endpoint removes resident and updates occupancy',
   const missing = await fetch(`${ctx.baseUrl}/api/residents/res-1001`, { method: 'DELETE' });
   assert.equal(missing.status, 404);
 });
+
+test('ShelterLog search by name, ID, and location filters shelters and history', async (t) => {
+  const ctx = await setupServer();
+  t.after(() => ctx.close());
+
+  const byShelterId = await (await fetch(`${ctx.baseUrl}/api/shelters?q=sh-harbor`)).json();
+  assert.equal(byShelterId.length, 1);
+  assert.equal(byShelterId[0].name, 'Harbor Relief Annex');
+
+  const byShelterLoc = await (await fetch(`${ctx.baseUrl}/api/shelters?q=Oakridge`)).json();
+  assert.equal(byShelterLoc.length, 1);
+  assert.equal(byShelterLoc[0].id, 'sh-northside');
+
+  const byResidentId = await (await fetch(`${ctx.baseUrl}/api/history?q=res-1002`)).json();
+  assert.equal(byResidentId.length, 1);
+  assert.equal(byResidentId[0].fullName, 'Arthur Pendelton');
+
+  const byResidentName = await (await fetch(`${ctx.baseUrl}/api/history?q=Maya`)).json();
+  assert.equal(byResidentName.length, 1);
+  assert.equal(byResidentName[0].id, 'res-1001');
+});

@@ -57,7 +57,7 @@
         </div>
 
         <div class="filter-bar">
-          <input type="search" id="shelter-search" class="search-field" placeholder="Search shelters or address..." />
+          <input type="search" id="shelter-search" class="search-field" placeholder="Search shelters by name, ID, or location..." />
           <div class="chip-row" role="group" aria-label="Filter shelters by status">
             <button type="button" class="chip active" data-shelter-filter="all">All</button>
             <button type="button" class="chip" data-shelter-filter="open">Open</button>
@@ -141,6 +141,7 @@
         <div class="section-head">
           <h2>Active Evacuees</h2>
         </div>
+        <input type="search" id="resident-search" class="search-field" placeholder="Search evacuees by name, ID, or location..." />
         <div id="resident-list" class="card-stack"></div>
       </section>
 
@@ -209,7 +210,7 @@
         <div class="card">
           <h2>Saved Check-In Records</h2>
           <div class="filter-bar">
-            <input type="search" id="history-search" class="search-field" placeholder="Search by name, phone, location, or shelter..." />
+            <input type="search" id="history-search" class="search-field" placeholder="Search records by name, ID, or location..." />
             <div class="chip-row" role="group" aria-label="Filter check-in history">
               <button type="button" class="chip active" data-history-filter="all">All</button>
               <button type="button" class="chip" data-history-filter="active">Active</button>

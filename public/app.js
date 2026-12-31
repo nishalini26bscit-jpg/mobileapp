@@ -5,6 +5,7 @@ const state = {
   history: [],
   shelterFilter: 'all',
   shelterQuery: '',
+  residentQuery: '',
   historyFilter: 'all',
   historyQuery: ''
 };
@@ -151,13 +152,30 @@ function renderAll(data) {
         .join('')
     : '<div class="card"><p class="meta">No check-outs recorded yet.</p></div>';
 
+function renderResidentsList() {
+  const rq = state.residentQuery.trim().toLowerCase();
+  const activeResidents = state.residents.filter((r) => {
+    if (r.checkedOutAt) return false;
+    if (!rq) return true;
+    const sName = shelterName(r.shelterId).toLowerCase();
+    return (
+      String(r.fullName || '').toLowerCase().includes(rq) ||
+      String(r.id || '').toLowerCase().includes(rq) ||
+      String(r.location || '').toLowerCase().includes(rq) ||
+      String(r.shelterId || '').toLowerCase().includes(rq) ||
+      sName.includes(rq)
+    );
+  });
   document.getElementById('resident-list').innerHTML = activeResidents.length
     ? activeResidents
         .map(
           (r) => `
         <article class="card">
           <div class="card-top">
-            <h3>${esc(r.fullName)}${r.age !== null && r.age !== undefined ? ` (${r.age})` : ''}</h3>
+            <div>
+              <h3>${esc(r.fullName)}${r.age !== null && r.age !== undefined ? ` (${r.age})` : ''}</h3>
+              <span class="shelter-id-pill">ID: ${esc(r.id)}</span>
+            </div>
             <span class="badge badge-open">${esc(r.ageGroup)} &bull; ${r.familySize || 1} bed(s)</span>
           </div>
           <p class="meta">${esc(shelterName(r.shelterId))} &bull; From: ${esc(r.location || 'N/A')} &bull; ${esc(r.checkInDate || '')} ${esc(r.checkInTime || '')}</p>
@@ -174,7 +192,8 @@ function renderAll(data) {
       `
         )
         .join('')
-    : '<div class="card"><p class="meta">No active evacuees checked in.</p></div>';
+    : '<div class="card"><p class="meta">No active evacuees match your search.</p></div>';
+}
 
   document.getElementById('supply-list').innerHTML = state.supplies
     .map((item) => {
@@ -194,6 +213,8 @@ function renderAll(data) {
       `;
     })
     .join('');
+
+  renderResidentsList();
 }
 
 function renderHistoryList() {
@@ -203,9 +224,11 @@ function renderHistoryList() {
     if (!q) return true;
     return (
       String(r.fullName || '').toLowerCase().includes(q) ||
+      String(r.id || '').toLowerCase().includes(q) ||
       String(r.phone || '').toLowerCase().includes(q) ||
       String(r.location || '').toLowerCase().includes(q) ||
-      String(r.shelterName || '').toLowerCase().includes(q)
+      String(r.shelterName || '').toLowerCase().includes(q) ||
+      String(r.shelterId || '').toLowerCase().includes(q)
     );
   });
 
@@ -216,7 +239,10 @@ function renderHistoryList() {
           (r) => `
         <article class="card">
           <div class="card-top">
-            <h3>${esc(r.fullName)}${r.age !== null && r.age !== undefined ? ` (${r.age})` : ''}</h3>
+            <div>
+              <h3>${esc(r.fullName)}${r.age !== null && r.age !== undefined ? ` (${r.age})` : ''}</h3>
+              <span class="shelter-id-pill">ID: ${esc(r.id)}</span>
+            </div>
             <span class="badge ${r.status === 'active' ? 'badge-open' : 'badge-standby'}">
               ${r.status === 'active' ? 'ACTIVE' : 'CHECKED OUT'}
             </span>
@@ -622,6 +648,11 @@ document.getElementById('close-shelter-modal').addEventListener('click', () => {
 document.getElementById('shelter-search').addEventListener('input', (e) => {
   state.shelterQuery = e.target.value;
   renderSheltersList();
+});
+
+document.getElementById('resident-search').addEventListener('input', (e) => {
+  state.residentQuery = e.target.value;
+  renderResidentsList();
 });
 
 document.querySelectorAll('[data-shelter-filter]').forEach((chip) => {
